@@ -183,6 +183,7 @@ body.learning #app *{cursor:help!important}
 .bgrid .rn.root{color:#fff;font-weight:500;background:rgba(255,255,255,.14)}
 .bgrid .c{min-height:24px}
 .c.tail{opacity:.5!important;border-radius:0 5px 5px 0}
+#phdlg{position:fixed;inset:0;background:rgba(5,10,40,.6);display:flex;align-items:center;justify-content:center;z-index:25;padding:16px}#phdlg.hide{display:none}.phrow{display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap}#phqr{width:220px;height:220px;background:#fff;border-radius:12px;flex:none}#phqr svg{width:100%;height:100%}#phst{font-weight:600;font-size:17px}#phurl{word-break:break-all;opacity:.6}.small{font-size:13px}
 #dlg{position:fixed;inset:0;background:rgba(5,10,40,.6);display:flex;align-items:center;justify-content:center;z-index:10;padding:16px}
 .dlgp{background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:18px;width:min(620px,100%);max-height:86vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.5)}
 .dlgp h3{margin:0 0 10px;font-size:24px;line-height:1.1}
@@ -201,6 +202,7 @@ body.learning #app *{cursor:help!important}
   <div class="seg" id="view" aria-label="View"><button data-v="b">Song Builder</button><button data-v="s">Studio</button></div>
   <button id="goalb">Goals</button>
   <button id="learnb" title="Turn on, then click anything to learn what it does">Learn</button>
+  <button id="phoneb" title="Use an iPhone to record sounds, hum tunes and read Learn">Phone</button>
   <div class="tr">
     <button id="play" class="big" title="Play or stop (Space)" aria-label="Play or stop">&#9654;</button>
     <button id="rec" class="big" title="Record into the pattern (.)" aria-label="Record">&#9679;</button>
@@ -336,6 +338,13 @@ body.learning #app *{cursor:help!important}
   <div class="newrow"><input id="nsname" type="text" maxlength="40" placeholder="Name your new song" aria-label="New song name"><select id="nsstyle" aria-label="Style"></select><button id="nscreate" class="on">Create</button></div>
   <div id="plist"></div>
   <div class="btns" style="margin-top:12px"><button id="dlgimp">Open a project file</button><button id="dlgclose">Close</button></div>
+</div></div>
+<div id="phdlg" class="hide" role="dialog" aria-modal="true" aria-labelledby="pht"><div class="dlgp">
+  <h3 id="pht">Connect your phone</h3>
+  <p>Open the iPhone camera and point it at this code, then tap the link that appears. The phone and this computer both need the internet, ideally on the same Wi-Fi.</p>
+  <div class="phrow"><div id="phqr"></div><div><p id="phst">Getting ready…</p><p class="small">With the phone you can record a sound onto the selected pad, hum a tune into the Melody lane, and read Learn topics while the examples play here.</p>
+  <label class="small"><input id="phlearn" type="checkbox" checked> Show Learn on the phone when it's connected</label><p class="small" id="phurl"></p></div></div>
+  <div class="btns" style="margin-top:12px"><button id="phnew">New code</button><button id="phclose" class="on">Done</button></div>
 </div></div>
 <aside id="learnp" class="hide" aria-live="polite"></aside>
 <input type="file" id="fin" accept="audio/*" class="hide">
@@ -1262,6 +1271,7 @@ const LEARN={
  resample:L('Resample','Records everything Loomer is playing right now onto a pad, so you can play your music as one sound.','Resampling lets you build up layers or create new sounds from old ones.','Play a beat, resample it, then play it slowly from a low piano key.',[['A loop, then the same loop played higher and lower',()=>{demoLoop();return{bpm:100,ev:[[0,'LOOP',0,16,.9,{full:1}],[16,'LOOP',5,16,.9,{full:1}],[32,'LOOP',-5,16,.9,{full:1}]]}}]],['sampling','chop']),
  reverse:L('Reverse','Plays the sound backwards.','A reversed cymbal swells up instead of fading out, a classic way to lead into a new section.','Reverse a crash and place it just before your chorus.',[['Crash forwards',()=>({ev:[[0,'Crash',0,16,.8,{full:1}]]})],['Crash backwards into a kick',()=>({ev:[[0,'Reverse crash',0,16,.8,{full:1}],[14,'Kick']]})]],['sampling','drop']),
  trim:L('Trim','Drag the edges of the waveform to choose which part of the sound plays.','Trimming the quiet start off a sample makes it hit exactly on the beat.','Trim your recorded voice so it starts right on the sound.',[['Whole sound',()=>({ev:[[0,'Pad',0,16,.7,{full:1}]]})],['Only the middle',()=>({ev:[[0,'Pad',0,8,.7,{start:.3,end:.5,full:1}]]})]],['sampling','chop']),
+ phone:L('Phone','Connects an iPhone to Loomer. Scan the code, then record sounds onto a pad, hum a tune into the Melody lane, or read Learn on the phone while examples play here.','Musicians often catch ideas on their phone the moment they hear them, then build them into a song later. A quick hummed tune like this is often called a voice memo.','Hum the first four notes of your hook into the phone, send them, then change the Melody sound and listen.',[['A hummed idea, played back as notes',()=>({ev:[...BEAT(0,2),...hookEv(0,'Whistle lead'),...hookEv(16,'Bright pluck')]})]],['hook','sampling','melody']),
  chop:L('Chop to pads','Cuts the sound into slices and puts one slice on each pad, either at the hits or into equal pieces.','Chopping lets you rearrange a recording into something new. Producers chop drum loops and vocals all the time.','Record a sentence, chop it at the hits, then play the slices in a new order.',[['Original loop',()=>{demoLoop();return{bpm:100,ev:[[0,'LOOP',0,16,.9,{full:1}]]}}],['Chopped and rearranged',()=>{demoLoop();return{bpm:100,ev:[0,0,2,1,4,4,6,7].map((sl,i)=>[i*2,'LOOP',0,2,.9,SL(sl)])}}]],['sampling','trim','pads']),
  playmode:L('One-shot, Gate and Keys','One-shot plays the whole sound. Gate plays only while you hold. Keys plays notes while you hold, so it works as an instrument.','Drums are usually one-shot. Pads and leads are better as Gate or Keys, so you control how long they last.','Set a pad to Gate and hold it for different lengths.',[['Held short',()=>({ev:[[0,'Pad',0,2],[4,'Pad',0,2]]})],['Played to the end',()=>({ev:[[0,'Pad',0,16,.8,{full:1}]]})]],['notelength','envelope']),
  choke:L('Choke','Pads with the same choke number cut each other off: playing one stops the other.','A real open hi-hat stops ringing when the drummer closes it. Choke recreates that.','Put the hat and open hat in choke 1 and play them one after the other.',[['No choke',()=>({ev:[[0,'Open hat',0,8,.8,{full:1}],[2,'Hat']]})],['With choke',()=>({ev:[[0,'Open hat',0,2],[2,'Hat']]})]],['pads']),
@@ -1285,7 +1295,7 @@ const LSEL=[['#play','play'],['#rec','record'],['#bpm','tempo'],['#tap','tempo']
  ['#grid','stepseq'],['#ghead','stepseq'],['#pats','pattern'],['#plen','bars'],['#pages','bars'],['#dbl','bars'],['#copy','pattern'],['#paste','pattern'],['#clr','pattern'],['#evdel','stepseq'],
  ['.groups','groups'],['.pad','pads'],['#piano','piano'],['#octd','octave'],['#octu','octave'],['#octv','octave'],
  ['#punch button[data-id="lpf"]','lowpass'],['#punch button[data-id="hpf"]','highpass'],['#punch button[data-id="r4"]','repeatfx'],['#punch button[data-id="r8"]','repeatfx'],['#punch button[data-id="r16"]','repeatfx'],['#punch button[data-id="crush"]','crush'],['#punch button[data-id="echo"]','echo'],['#punch button[data-id="chop"]','chopfx'],['#fader','punch'],['.fader','punch'],['#punch','punch'],
- ['#name','sampling'],['#src','sampling'],['#audition','pads'],['#wave','trim'],['#trimr','trim'],['#loadf','sampling'],['#micb','sampling'],['#autorec','sampling'],['#resb','resample'],['#revb','reverse'],['#chopm','chop'],['#chopb','chop'],['#pmode','playmode'],['#choke','choke'],
+ ['#name','sampling'],['#src','sampling'],['#audition','pads'],['#wave','trim'],['#trimr','trim'],['#loadf','sampling'],['#micb','sampling'],['#autorec','sampling'],['#resb','resample'],['#revb','reverse'],['#chopm','chop'],['#chopb','chop'],['#phoneb','phone'],['#pmode','playmode'],['#choke','choke'],
  ['#scenes','sections'],['#scsave','sections'],['#songadd','song'],['#songclr','song'],['#song','song'],['#mix','mixer'],['#dtime','delay'],['#midim','midi'],['#sndnote','sampling']];
 const LSL={p_pitch:'pitch',p_fine:'pitch',p_vol:'volume',p_pan:'pan',p_atk:'envelope',p_rel:'envelope',p_cut:'filter',p_res:'filter',p_dly:'delay',p_rvb:'reverb',f_dFb:'delay',f_dLvl:'delay',f_rSize:'reverb',f_rLvl:'reverb',f_drive:'drive',f_comp:'compressor',f_master:'volume',ev_v:'velocity',ev_n:'pitch',ev_l:'notelength',ev_o:'nudge'};
 function topicFor(el){const sl=el.closest('.sl');if(sl){const i=sl.querySelector('input');if(i&&LSL[i.id])return LSL[i.id]}let best=null,bt=null;for(const [sel,t] of LSEL){const c=el.closest(sel);if(c&&(!best||best.contains(c)&&best!==c)){best=c;bt=t}}return bt}
@@ -1304,12 +1314,54 @@ $('learnp').addEventListener('click',e=>{const b=e.target.closest('button');if(!
   if(l==='close'){$('learnp').classList.add('hide');stopDemo();learnHist=[];return}if(l==='stop'){stopDemo();return}
   if(l==='back'){learnHist.pop();showLearn(learnHist[learnHist.length-1]||'index',false);return}
   if(l)showLearn(l)});
-function setLearning(on){document.body.classList.toggle('learning',on);$('learnb').classList.toggle('on',on);$('lbanner').classList.toggle('hide',!on);if(on){showLearn('index');lcd('Learn mode','Click anything to learn about it')}}
+function setLearning(on){document.body.classList.toggle('learning',on);$('learnb').classList.toggle('on',on);$('lbanner').classList.toggle('hide',!on);if(on){if(!phLearnOn())showLearn('index');lcd('Learn mode',phLearnOn()?'Click anything: it shows on your phone':'Click anything to learn about it')}}
 $('learnb').onclick=()=>setLearning(!document.body.classList.contains('learning'));
-const learnBlock=e=>{if(!document.body.classList.contains('learning'))return;const t=e.target;if(!(t instanceof Element)||t.closest('#learnp')||t.closest('#learnb')||t.closest('#lbanner'))return;
-  e.preventDefault();e.stopPropagation();if(e.type==='pointerdown'){const tp=topicFor(t);if(tp)showLearn(tp);else showLearn('index')}};
+const learnBlock=e=>{if(!document.body.classList.contains('learning'))return;const t=e.target;if(!(t instanceof Element)||t.closest('#learnp')||t.closest('#learnb')||t.closest('#lbanner')||t.closest('#phdlg'))return;
+  e.preventDefault();e.stopPropagation();if(e.type==='pointerdown'){const tp=topicFor(t);if(phLearnOn()){if(tp){phTopic(tp);lcd('Sent to your phone',LEARN[tp].t)}else lcd('Learn','No topic for that one yet');return}if(tp)showLearn(tp);else showLearn('index')}};
+const phLearnOn=()=>!!(PH.learn&&PH.conn&&PH.conn.open);
 ['pointerdown','pointerup','click','mousedown','contextmenu','dragstart','dblclick'].forEach(ev=>addEventListener(ev,learnBlock,true));
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('learnp').classList.contains('hide')){$('learnp').classList.add('hide');stopDemo()}},true);
+
+/* ---------- phone link ---------- */
+const PH={peer:null,conn:null,id:null,state:'off',learn:true};
+function loadScript(src){return new Promise((ok,no)=>{if(document.querySelector(`script[src="${src}"]`))return ok();const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error('load '+src));document.head.appendChild(s)})}
+function peerOpts(){const q=new URLSearchParams(location.search).get('ps');if(!q)return{debug:0};const [host,port]=q.split(':');return{host,port:+port||9000,path:'/',secure:false,debug:0}}
+const phoneUrl=()=>{const u=new URL('phone.html',location.href);u.search=location.search;u.hash=PH.id;return u.href};
+function phStatus(t,s){PH.state=s||PH.state;const el=$('phst');if(el)el.textContent=t;$('phoneb').classList.toggle('on',PH.state==='on');$('phoneb').textContent=PH.state==='on'?'Phone ✓':'Phone'}
+async function phoneStart(){if(PH.peer&&!PH.peer.destroyed)return;
+  if(inViewer()||location.protocol==='file:'&&!new URLSearchParams(location.search).get('ps')){phStatus('Phone pairing works on the Loomer website, not in this preview.','off');return}
+  try{await loadScript('vendor/peerjs.min.js')}catch(e){phStatus('Could not load the pairing code. Check the internet connection.','off');return}
+  PH.id=localStorage.getItem('loomer-link')||('loomer-'+Math.random().toString(36).slice(2,10)+Math.random().toString(36).slice(2,6));localStorage.setItem('loomer-link',PH.id);
+  phStatus('Getting ready…','wait');PH.peer=new Peer(PH.id,peerOpts());
+  PH.peer.on('open',()=>{phStatus(PH.conn?'Phone connected':'Scan the code with the iPhone camera','wait');drawQR()});
+  PH.peer.on('connection',c=>{if(PH.conn)try{PH.conn.close()}catch(e){}PH.conn=c;c.on('open',()=>{phStatus('Phone connected','on');phSend({t:'topics',list:Object.entries(LEARN).map(([k,v])=>[k,v.t]).sort((a,b)=>a[1].localeCompare(b[1]))});phState();lcd('Phone connected','Record or hum on your phone')});
+    c.on('data',phData);c.on('close',()=>{if(PH.conn===c){PH.conn=null;phStatus('Phone disconnected. Scan again to reconnect.','wait')}});c.on('error',()=>{})});
+  PH.peer.on('disconnected',()=>{try{PH.peer.reconnect()}catch(e){}});
+  PH.peer.on('error',e=>{if(e.type==='unavailable-id'){localStorage.removeItem('loomer-link');PH.peer.destroy();PH.peer=null;setTimeout(phoneStart,500);return}
+    if(e.type==='network'||e.type==='server-error'||e.type==='socket-error')phStatus('Can\'t reach the pairing service. Check the internet, then try again.','off');else phStatus('Pairing problem: '+e.type,PH.state)})}
+function drawQR(){const box=$('phqr');if(!box||!PH.id)return;loadScript('vendor/qrcode.js').then(()=>{const q=qrcode(0,'M');q.addData(phoneUrl());q.make();box.innerHTML=q.createSvgTag({cellSize:5,margin:2,scalable:true});$('phurl').textContent=phoneUrl()}).catch(()=>{box.textContent='QR code could not load.'})}
+function phSend(m){if(PH.conn&&PH.conn.open)try{PH.conn.send(m)}catch(e){}}
+function phTarget(){const g=S.sel.g,p=S.sel.p;return{g,p,label:`${'ABCD'[g]}${p+1} · ${S.pads[g][p].name}`}}
+function phState(){if(!PH.conn)return;const pl=S.lane[3],pat=curPat(3);phSend({t:'state',song:S.name,bpm:S.bpm,key:NOTES[S.key],scale:S.scale,pad:phTarget().label,mel:S.pads[3][pl].name,len:pat.len})}
+function phData(m){if(!m||typeof m!=='object')return;
+  if(m.t==='hi'||m.t==='state?'){phState();return}
+  if(m.t==='smp'){ensureAudio();const pcm=new Int16Array(m.pcm instanceof ArrayBuffer?m.pcm:m.pcm.buffer||m.pcm);let ch=new Float32Array(pcm.length);for(let i=0;i<pcm.length;i++)ch[i]=pcm[i]/32768;let chs=trimSilence([ch,ch.slice()]);if(chs[0].length<200){phSend({t:'ok',ok:false,msg:'That was too quiet. Try again closer to the mic.'});return}
+    normalize(chs);const {g,p,label}=phTarget();commit();const nm=(m.name||'Phone '+(ucount++)).slice(0,24);assign(g,p,addUserSample(nm,chs,m.sr),nm);trigger(g,p,ctx.currentTime+.05);lcd('From your phone',`${(chs[0].length/m.sr).toFixed(1)} s on ${'ABCD'[g]}${p+1}`);phSend({t:'ok',ok:true,msg:`Sent to pad ${label.split(' · ')[0]}. Press Undo on the laptop to get the old sound back.`});phState();return}
+  if(m.t==='hum'){const res=phHum(m.notes||[]);phSend({t:'ok',ok:res>0,msg:res?`${res} notes added to the Melody lane. Press Play on the laptop to hear them, or Undo to take them back.`:'No notes were heard. Hum louder, with one clear "doo" per note.'});return}
+  if(m.t==='learn'){phTopic(m.id);return}
+  if(m.t==='demo'){const T=LEARN[m.id];if(!T||!T.demos[m.i])return;const sec=playDemo(T.demos[m.i][1]());lcd('Example',`${T.demos[m.i][0]}, ${sec.toFixed(1)} s`);return}
+  if(m.t==='stop'){stopDemo();if(SEQ.playing)stop();return}}
+function phTopic(id){const T=LEARN[id];if(!T)return;phSend({t:'topic',id,title:T.t,what:T.what,idea:T.idea,try:T.try,demos:T.demos.map(d=>d[0]),rel:T.rel.filter(r=>LEARN[r]).map(r=>[r,LEARN[r].t])})}
+function phHum(notes){if(!notes.length)return 0;const g=3,p=S.lane[3],pat=curPat(g),sd=60/S.bpm/4;commit();
+  pat.ev=pat.ev.filter(e=>e.p!==p);let n=0;const used=new Set();
+  for(const [st,du,midi] of notes){const s=Math.round(st/sd);if(s<0||s>=pat.len||used.has(s))continue;used.add(s);const l=Math.max(1,Math.min(pat.len-s,Math.round(du/sd)));pat.ev.push({s,p,v:100,n:snapN(Math.round(midi)-60),l});n++}
+  if(S.pads[g][p].mode!=='key')S.pads[g][p].mode='key';if(S.view==='b')renderBuilder();else renderAll();save();lcd('Tune from your phone',`${n} notes in the Melody lane`);return n}
+function openPhone(){$('phdlg').classList.remove('hide');phoneStart();drawQR();if(PH.state==='on')phStatus('Phone connected','on')}
+$('phoneb').onclick=openPhone;$('phclose').onclick=()=>$('phdlg').classList.add('hide');$('phdlg').addEventListener('click',e=>{if(e.target.id==='phdlg')$('phdlg').classList.add('hide')});
+$('phlearn').onchange=e=>{PH.learn=e.target.checked};
+$('phnew').onclick=()=>{if(PH.peer)PH.peer.destroy();PH.peer=null;PH.conn=null;localStorage.removeItem('loomer-link');$('phqr').innerHTML='';phoneStart()};
+setInterval(()=>{if(PH.conn&&PH.conn.open){const k=S.bpm+'|'+S.sel.g+'|'+S.sel.p+'|'+S.key+'|'+S.scale+'|'+curPat(3).len+'|'+S.pads[S.sel.g][S.sel.p].name+'|'+S.name;if(k!==PH.last){PH.last=k;phState()}}},700);
+if(localStorage.getItem('loomer-link')&&location.protocol==='https:'&&!inViewer())setTimeout(phoneStart,1500);
 
 /* ---------- boot ---------- */
 buildGrid();renderAll();
@@ -1318,7 +1370,7 @@ buildGrid();renderAll();
     else{const cur=await DB.get('kv','current');if(!(cur&&await openProject(cur)))await openProject(l.sort((a,b)=>b.t-a.t)[0].id);lcd('Welcome back',S.name)}}
   else $('savest').textContent='Storage is off: use Save file'})();
 if(location.protocol==='https:'&&!inViewer()&&'serviceWorker' in navigator&&!location.hostname.endsWith('claude.ai')&&!location.hostname.endsWith('claudeusercontent.com'))navigator.serviceWorker.register('sw.js').catch(()=>{});
-window.__loomer={LEARN,playDemo,get GOAL(){return GOAL},showLearn,get S(){return S},SEQ,B,samples,play,stop,padDown,padUp,trigger,plist,chop,createSong};
+window.__loomer={LEARN,playDemo,get GOAL(){return GOAL},showLearn,PH,phData,get S(){return S},SEQ,B,samples,play,stop,padDown,padUp,trigger,plist,chop,createSong};
 }
 </script>
 </body>

@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Loomer phone</title>
+<meta name="theme-color" content="#2433b8">
+<link rel="icon" href="icon.svg">
+<link rel="apple-touch-icon" href="icon.svg">
+<style>
+:root{--bg:#2433b8;--card:#1b2790;--ink:#fff;--soft:#c9d0ff;--hot:#ff5f4a;--yel:#ffd66e}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font:17px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink);padding:max(12px,env(safe-area-inset-top)) 14px calc(20px + env(safe-area-inset-bottom));min-height:100vh}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+header b{font-size:26px;letter-spacing:-.5px}
+#st{font-size:13px;color:var(--soft);text-align:right}
+#st.on{color:#8ff0b0}
+nav{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:14px}
+button{font:inherit;color:inherit;background:#3445d6;border:0;border-radius:14px;padding:12px 10px;cursor:pointer}
+button.on{background:#fff;color:#151a40}
+button.go{background:var(--hot);color:#fff;font-weight:600}
+button:disabled{opacity:.45}
+.big{width:100%;font-size:26px;font-weight:700;padding:30px 10px;border-radius:24px;background:var(--hot);color:#fff;margin:6px 0 12px}
+.big.rec{background:#fff;color:var(--hot);animation:pulse 1s infinite}
+@keyframes pulse{50%{transform:scale(.97)}}
+section{background:var(--card);border-radius:20px;padding:14px}
+.hide{display:none!important}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.row>*{flex:1 1 auto}
+input{font:inherit;width:100%;padding:12px;border-radius:12px;border:0;background:#0f1760;color:#fff}
+canvas{width:100%;height:70px;background:#0f1760;border-radius:12px;display:block}
+#roll{height:120px}
+.tgt{margin:0 0 6px;color:var(--soft)}
+.tgt b{color:#fff}
+#beat{font-size:64px;font-weight:800;text-align:center;height:80px;line-height:80px;color:var(--yel)}
+#msg{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));background:#fff;color:#151a40;border-radius:14px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.4);font-weight:500;transition:opacity .3s}
+#msg.bad{background:var(--yel)}
+#lp h2{margin:4px 0 8px;font-size:26px}
+#lp h4{margin:14px 0 4px;color:var(--yel);font-size:14px;text-transform:uppercase;letter-spacing:.5px}
+#lp p{margin:0}
+#lidx{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+#lidx button{flex:0 0 auto;padding:9px 12px;font-size:15px}
+.hear{background:#fff;color:#151a40;font-weight:600}
+.small{font-size:13px;color:var(--soft)}
+#scan{text-align:center;padding:30px 10px}
+</style>
+</head>
+<body>
+<header><b>Loomer</b><span id="st">Connecting…</span></header>
+<div id="scan" class="hide"><h2>Scan the code on the laptop</h2><p>On the laptop, open Loomer and press <b>Phone</b>. Then point this iPhone's camera at the code.</p><button id="retry" class="go">Try again</button></div>
+<div id="main">
+<nav><button data-tab="snd" class="on">Record</button><button data-tab="hum">Hum a tune</button><button data-tab="learn">Learn</button></nav>
+<section id="snd">
+  <p class="tgt">Goes to pad <b id="pad">…</b> on the laptop. Pick a different pad on the laptop to change it.</p>
+  <button id="recb" class="big">● Record</button>
+  <canvas id="lvl"></canvas>
+  <p id="rinfo" class="small">Tap Record, make your sound, then tap Stop. Up to 20 seconds.</p>
+  <div id="after" class="hide">
+    <input id="nm" maxlength="24" placeholder="Name it (optional)" aria-label="Sound name">
+    <div class="row"><button id="playb">▶ Listen</button><button id="sendb" class="go">Send to laptop</button></div>
+  </div>
+</section>
+<section id="hum" class="hide">
+  <p class="tgt">Hum or sing "doo" for each note over <b id="hbars">4 bars</b> at <b id="hbpm">120</b> BPM. You get 4 clicks first. The tune goes on the Melody lane (<b id="hmel">…</b>) and fits the song's key, <b id="hkey">…</b>.</p>
+  <div id="beat"></div>
+  <button id="humb" class="big">● Hum</button>
+  <p id="hinfo" class="small">Tip: headphones help you hear the clicks.</p>
+  <div id="hafter" class="hide">
+    <canvas id="roll"></canvas>
+    <div class="row"><button id="hplay">▶ Listen</button><button id="hsend" class="go">Send notes</button></div>
+  </div>
+</section>
+<section id="learn" class="hide"><div id="lp"></div></section>
+</div>
+<div id="msg" class="hide"></div>
+<script src="vendor/peerjs.min.js"></script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let peer=null,conn=null,ctx=null,stream=null,ST={bpm:120,len:64,pad:'…',mel:'…',key:'C',scale:'Minor'},TOPICS=[],hist=[];
+const laptopId=(location.hash.slice(1)||localStorage.getItem('loomer-laptop')||'').replace(/[^\w-]/g,'');
+function say(t,bad){const m=$('msg');m.textContent=t;m.classList.toggle('bad',!!bad);m.classList.remove('hide');clearTimeout(say.t);say.t=setTimeout(()=>m.classList.add('hide'),5000)}
+function status(t,on){$('st').textContent=t;$('st').classList.toggle('on',!!on)}
+function peerOpts(){const q=new URLSearchParams(location.search).get('ps');if(!q)return{debug:0};const [host,port]=q.split(':');return{host,port:+port||9000,path:'/',secure:false,debug:0}}
+function send(m){if(conn&&conn.open){conn.send(m);return true}say('Not connected to the laptop. Tap the status at the top to reconnect.',true);return false}
+
+/* ---------- connection ---------- */
+function connect(){if(!laptopId){$('scan').classList.remove('hide');$('main').classList.add('hide');status('Not paired');return}
+  localStorage.setItem('loomer-laptop',laptopId);$('scan').classList.add('hide');$('main').classList.remove('hide');status('Connecting…');
+  if(!peer||peer.destroyed){peer=new Peer(peerOpts());peer.on('open',dial);peer.on('error',e=>{status(e.type==='peer-unavailable'?'Laptop not found. Open Loomer and press Phone on the laptop, then tap here.':'Connection problem. Tap here to retry.')});peer.on('disconnected',()=>{try{peer.reconnect()}catch(e){}})}
+  else if(peer.open)dial()}
+function dial(){if(conn)try{conn.close()}catch(e){}conn=peer.connect(laptopId,{reliable:true});
+  conn.on('open',()=>{status('Connected to laptop',true);send({t:'hi'})});
+  conn.on('data',onData);conn.on('close',()=>status('Disconnected. Tap here to reconnect.'));conn.on('error',()=>status('Connection problem. Tap here to retry.'))}
+$('st').onclick=()=>{if(!(conn&&conn.open))connect()};$('retry').onclick=()=>location.reload();
+function onData(m){if(!m||typeof m!=='object')return;
+  if(m.t==='state'){Object.assign(ST,m);$('pad').textContent=m.pad;$('hmel').textContent=m.mel;$('hbpm').textContent=m.bpm;$('hkey').textContent=`${m.key} ${String(m.scale).toLowerCase()}`;const bars=Math.round(m.len/16);$('hbars').textContent=bars+(bars===1?' bar':' bars')}
+  if(m.t==='ok')say(m.msg,!m.ok);
+  if(m.t==='topics'){TOPICS=m.list;if(!$('learn').dataset.topic)showIndex()}
+  if(m.t==='topic'){showTopic(m);tab('learn')}}
+
+/* ---------- tabs ---------- */
+function tab(id){document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===id));['snd','hum','learn'].forEach(s=>$(s).classList.toggle('hide',s!==id))}
+document.querySelector('nav').onclick=e=>{const b=e.target.closest('button');if(b)tab(b.dataset.tab)};
+
+/* ---------- audio ---------- */
+async function audioOn(){if(!ctx)ctx=new (window.AudioContext||window.webkitAudioContext)();if(ctx.state!=='running')await ctx.resume();
+  if(!stream)stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});return ctx}
+function capture(onFrame){const src=ctx.createMediaStreamSource(stream),sp=ctx.createScriptProcessor(2048,1,1),parts=[];let len=0;const mute=ctx.createGain();mute.gain.value=0;
+  sp.onaudioprocess=e=>{const a=new Float32Array(e.inputBuffer.getChannelData(0));if(!len)cap.t0=ctx.currentTime-a.length/ctx.sampleRate;parts.push(a);len+=a.length;onFrame&&onFrame(a,len)};
+  src.connect(sp);sp.connect(mute);mute.connect(ctx.destination);
+  const cap={stop(){sp.onaudioprocess=null;try{src.disconnect();sp.disconnect()}catch(e){}const d=new Float32Array(len);let o=0;for(const p of parts){d.set(p,o);o+=p.length}return d}};return cap}
+function meter(a){const c=$('lvl'),g=c.getContext('2d');if(c.width!==c.clientWidth*2){c.width=c.clientWidth*2;c.height=c.clientHeight*2}let pk=0;for(let i=0;i<a.length;i+=8)pk=Math.max(pk,Math.abs(a[i]));
+  g.drawImage(c,-6,0);g.fillStyle='#0f1760';g.fillRect(c.width-6,0,6,c.height);g.fillStyle=pk>.9?'#ff5f4a':'#8ff0b0';const h=Math.max(2,pk*c.height);g.fillRect(c.width-6,(c.height-h)/2,5,h)}
+function playBuf(d){const b=ctx.createBuffer(1,d.length,ctx.sampleRate);b.copyToChannel(d,0);const s=ctx.createBufferSource();s.buffer=b;s.connect(ctx.destination);s.start()}
+
+/* ---------- record a sound ---------- */
+let rec=null,recData=null,recTimer=null;
+$('recb').onclick=async()=>{if(rec){stopRec();return}
+  try{await audioOn()}catch(e){say('The microphone is blocked. In Settings > Safari > Microphone, choose Allow, then reload.',true);return}
+  recData=null;$('after').classList.add('hide');$('recb').textContent='■ Stop';$('recb').classList.add('rec');$('rinfo').textContent='Recording…';
+  rec=capture((a,len)=>{meter(a);$('rinfo').textContent=`Recording… ${(len/ctx.sampleRate).toFixed(1)} s`;if(len>ctx.sampleRate*20)stopRec()})};
+function stopRec(){if(!rec)return;let d=rec.stop();rec=null;$('recb').textContent='● Record';$('recb').classList.remove('rec');
+  let pk=0;for(const x of d)pk=Math.max(pk,Math.abs(x));if(pk<.01){$('rinfo').textContent='Nothing loud enough was heard. Try again closer to the phone.';return}
+  let a=0,b=d.length-1;const th=pk*.05;while(a<b&&Math.abs(d[a])<th)a++;while(b>a&&Math.abs(d[b])<th)b--;a=Math.max(0,a-Math.floor(ctx.sampleRate*.01));b=Math.min(d.length,b+Math.floor(ctx.sampleRate*.05));
+  recData=d.slice(a,b);$('rinfo').textContent=`Got ${(recData.length/ctx.sampleRate).toFixed(1)} s. Listen, then send it.`;$('after').classList.remove('hide')}
+$('playb').onclick=()=>recData&&playBuf(recData);
+$('sendb').onclick=()=>{if(!recData)return;const pcm=new Int16Array(recData.length);for(let i=0;i<pcm.length;i++)pcm[i]=Math.max(-32767,Math.min(32767,recData[i]*32767));
+  if(send({t:'smp',sr:ctx.sampleRate,name:$('nm').value.trim(),pcm:pcm.buffer})){say('Sending…');$('nm').value=''}};
+
+/* ---------- hum a tune ---------- */
+let hum=null,humNotes=null;
+function click(t,acc){const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=acc?1760:1320;g.gain.setValueAtTime(acc?.5:.3,t);g.gain.exponentialRampToValueAtTime(.001,t+.04);o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+.05)}
+$('humb').onclick=async()=>{if(hum){hum.cancel();return}
+  try{await audioOn()}catch(e){say('The microphone is blocked. In Settings > Safari > Microphone, choose Allow, then reload.',true);return}
+  $('hafter').classList.add('hide');humNotes=null;const beat=60/ST.bpm,steps=ST.len||64,total=4*beat+steps*beat/4;
+  const cap=capture(a=>{});const t0=ctx.currentTime+.25;const nb=Math.round(total/beat);for(let i=0;i<nb;i++)click(t0+i*beat,i%4===0);
+  $('humb').textContent='■ Stop';$('humb').classList.add('rec');let alive=true;
+  const tick=()=>{if(!alive)return;const el=ctx.currentTime-t0;if(el<0){requestAnimationFrame(tick);return}const b=Math.floor(el/beat);
+    if(b<4){$('beat').textContent=4-b;$('hinfo').textContent='Get ready…'}else{const bar=Math.floor((b-4)/4)+1;$('beat').textContent=`${bar}.${(b-4)%4+1}`;$('hinfo').textContent='Hum now!'}
+    if(el>=total+.15){finish();return}requestAnimationFrame(tick)};requestAnimationFrame(tick);
+  function done(){alive=false;hum=null;$('humb').textContent='● Hum';$('humb').classList.remove('rec');$('beat').textContent=''}
+  function finish(){const d=cap.stop();done();const off=(t0+4*beat)-cap.t0;humNotes=detectNotes(d,ctx.sampleRate).map(([s,du,m])=>[s-off,du,m]).filter(n=>n[0]>-.1&&n[0]<steps*beat/4);
+    if(!humNotes.length){$('hinfo').textContent='No notes were heard. Hum louder, with one clear "doo" for each note.';return}
+    $('hinfo').textContent=`Heard ${humNotes.length} notes. Listen, then send them.`;$('hafter').classList.remove('hide');drawRoll()}
+  hum={cancel(){cap.stop();done();$('hinfo').textContent='Stopped.'}}};
+function quant(){const sd=60/ST.bpm/4,steps=ST.len||64,used=new Set(),out=[];for(const [s,du,m] of humNotes){const st=Math.round(s/sd);if(st<0||st>=steps||used.has(st))continue;used.add(st);out.push([st,Math.max(1,Math.min(steps-st,Math.round(du/sd))),Math.round(m)])}return out}
+function drawRoll(){const c=$('roll'),g=c.getContext('2d');c.width=c.clientWidth*2;c.height=c.clientHeight*2;const q=quant(),steps=ST.len||64;g.fillStyle='#0f1760';g.fillRect(0,0,c.width,c.height);
+  if(!q.length)return;const lo=Math.min(...q.map(n=>n[2]))-2,hi=Math.max(...q.map(n=>n[2]))+2,w=c.width/steps,h=c.height/(hi-lo+1);
+  g.fillStyle='rgba(255,255,255,.12)';for(let s=0;s<steps;s+=16)g.fillRect(s*w,0,2,c.height);g.fillStyle='#ffd66e';for(const [s,l,m] of q)g.fillRect(s*w+1,(hi-m)*h,l*w-2,Math.max(4,h-2))}
+$('hplay').onclick=()=>{if(!humNotes)return;const sd=60/ST.bpm/4,t=ctx.currentTime+.1;for(const [s,l,m] of quant()){const o=ctx.createOscillator(),g=ctx.createGain();o.type='triangle';o.frequency.value=440*2**((m-69)/12);const a=t+s*sd,e=a+l*sd*.9;g.gain.setValueAtTime(0,a);g.gain.linearRampToValueAtTime(.3,a+.01);g.gain.setValueAtTime(.3,e-.03);g.gain.linearRampToValueAtTime(0,e);o.connect(g);g.connect(ctx.destination);o.start(a);o.stop(e+.02)}};
+$('hsend').onclick=()=>{if(humNotes&&send({t:'hum',notes:humNotes}))say('Sending…')};
+
+/* pitch: YIN on a downsampled signal, then split into notes */
+function detectNotes(x,sr){const ds=Math.max(1,Math.round(sr/12000)),srd=sr/ds,n=Math.floor(x.length/ds),y=new Float32Array(n);for(let i=0;i<n;i++){let s=0;for(let j=0;j<ds;j++)s+=x[i*ds+j];y[i]=s/ds}
+  const W=512,hop=128,tMin=Math.floor(srd/1000),tMax=Math.floor(srd/70),fr=[],d=new Float32Array(tMax+1);let mxr=0;
+  for(let i=0;i+W+tMax<n;i+=hop){let r=0;for(let j=0;j<W;j++)r+=y[i+j]*y[i+j];r=Math.sqrt(r/W);mxr=Math.max(mxr,r);fr.push({r,m:-1})}
+  const gate=Math.max(.008,mxr*.12);
+  for(let k=0;k<fr.length;k++){if(fr[k].r<gate)continue;const i=k*hop;let run=0;d[0]=1;let best=-1;
+    for(let t=1;t<=tMax;t++){let s=0;for(let j=0;j<W;j++){const v=y[i+j]-y[i+j+t];s+=v*v}run+=s;d[t]=run?s*t/run:1}
+    for(let t=tMin;t<tMax;t++)if(d[t]<.15){while(t+1<tMax&&d[t+1]<d[t])t++;best=t;break}
+    if(best<0)continue;const a=d[best-1],b=d[best],c=d[best+1],den=a-2*b+c,tt=den?best+.5*(a-c)/den:best;fr[k].m=69+12*Math.log2(srd/tt/440)}
+  const med=fr.map((f,k)=>{if(f.m<0)return -1;const w=[];for(let j=k-2;j<=k+2;j++)if(fr[j]&&fr[j].m>=0)w.push(fr[j].m);w.sort((p,q)=>p-q);return w[w.length>>1]});
+  const notes=[],fd=hop/srd,off=W/2/srd;let cur=null,miss=0,chg=0;
+  const end=k=>{if(cur&&(k-cur.k0)*fd>=.08){const p=cur.p.slice().sort((a,b)=>a-b);notes.push([cur.k0*fd+off,(k-cur.k0)*fd,p[p.length>>1]])}cur=null};
+  for(let k=0;k<med.length;k++){const m=med[k];if(m<0){if(cur&&++miss>=2)end(k-1);continue}miss=0;
+    if(!cur){cur={k0:k,p:[m]};chg=0;continue}const pm=cur.p.slice().sort((a,b)=>a-b)[cur.p.length>>1];
+    const onset=k>=3&&fr[k].r>fr[k-2].r*1.9&&(k-cur.k0)>4;
+    if(Math.abs(m-pm)>.7)chg++;else chg=0;
+    if(chg>=3||onset){const k0=onset?k:k-2;end(k0);cur={k0,p:[m]};chg=0}else cur.p.push(m)}
+  end(med.length);return notes}
+
+/* ---------- learn ---------- */
+function showIndex(){const lp=$('lp');$('learn').dataset.topic='';lp.innerHTML=`<h2>Learn</h2><p class="small">Turn on Learn on the laptop and click anything: it shows up here. Or search.</p><input id="ls" placeholder="Search, for example chord or drop" aria-label="Search"><div id="lidx"></div>`;
+  const fill=q=>{$('lidx').innerHTML=TOPICS.filter(t=>!q||t[1].toLowerCase().includes(q)).map(([k,t])=>`<button data-l="${esc(k)}">${esc(t)}</button>`).join('')||'<p class="small">Connect to the laptop to see the topics.</p>'};fill('');$('ls').oninput=e=>fill(e.target.value.toLowerCase().trim())}
+function showTopic(m){const lp=$('lp');$('learn').dataset.topic=m.id;if(hist[hist.length-1]!==m.id)hist.push(m.id);
+  lp.innerHTML=`<div class="row" style="margin:0 0 6px">${hist.length>1?'<button data-l="__back">Back</button>':''}<button data-l="__index">All topics</button></div><h2>${esc(m.title)}</h2>
+  <h4>What it does in Loomer</h4><p>${esc(m.what)}</p><h4>The music idea</h4><p>${esc(m.idea)}</p>
+  ${m.demos.length?`<h4>Hear it on the laptop</h4><div class="row">${m.demos.map((d,i)=>`<button class="hear" data-d="${i}">▶ ${esc(d)}</button>`).join('')}<button data-l="__stop">Stop</button></div>`:''}
+  <h4>Try this</h4><p>${esc(m.try)}</p>${m.rel.length?`<h4>Related</h4><div class="row">${m.rel.map(([k,t])=>`<button data-l="${esc(k)}">${esc(t)}</button>`).join('')}</div>`:''}`;window.scrollTo(0,0)}
+$('lp').onclick=e=>{const b=e.target.closest('button');if(!b)return;const l=b.dataset.l,d=b.dataset.d;
+  if(d!=null){send({t:'demo',id:$('learn').dataset.topic,i:+d});return}
+  if(l==='__index'){hist=[];showIndex();return}if(l==='__stop'){send({t:'stop'});return}
+  if(l==='__back'){hist.pop();const p=hist.pop();if(p)send({t:'learn',id:p});else showIndex();return}
+  if(l)send({t:'learn',id:l})};
+showIndex();connect();
+</script>
+</body>
+</html>
