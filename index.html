@@ -122,6 +122,39 @@ summary{cursor:pointer;font-weight:500;min-height:30px;display:flex;align-items:
 .keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:4px 20px;color:var(--soft)}
 kbd{background:rgba(255,255,255,.16);border-radius:5px;padding:0 5px;font:inherit;color:#fff}
 .hide{display:none!important}
+#learnb.on{background:#ffd66e;color:#151a40;border-color:#ffd66e}
+body.learning #app{outline:3px dashed #ffd66e;outline-offset:-3px;min-height:100vh}
+body.learning #app *{cursor:help!important}
+@media (min-width:1000px){body:has(#learnp:not(.hide)) #app,body:has(#learnp:not(.hide)) #lbanner{max-width:none;margin-right:400px}body:has(#learnp:not(.hide)) .pats{grid-template-columns:repeat(8,minmax(0,1fr))}aside#learnp{top:12px;max-height:none;width:376px}}
+#lbanner{position:sticky;top:0;z-index:15;background:#ffd66e;color:#151a40;padding:8px 14px;font-weight:500;border-radius:0 0 12px 12px;text-align:center}
+#learnp{position:fixed;right:12px;bottom:12px;width:min(440px,calc(100vw - 24px));max-height:min(80vh,740px);overflow:auto;background:#fff;color:#151a40;border-radius:18px;box-shadow:0 20px 60px rgba(0,0,0,.5);padding:14px 18px 16px;z-index:20}
+#learnp h3{font-size:28px;line-height:1.05;margin:4px 0 10px}
+#learnp h4{font-size:14px;margin:14px 0 3px;color:#2443c9}
+#learnp p{margin:0 0 6px;font-size:16px;line-height:1.45}
+#learnp button{background:#eef1ff;border-color:#c9d2ff;color:#151a40}
+#learnp button.hear{background:#2443c9;color:#fff;border-color:#2443c9}
+#learnp .row2{display:flex;flex-wrap:wrap;gap:6px}
+#learnp .top{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:13px;color:#5a6290}
+#learnp input{background:#f3f4fb;color:#151a40;width:100%;border-color:#c9d2ff;margin-top:6px}
+#lidx{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:8px}
+#lidx button{text-align:left;font-size:14px}
+#goal{background:#fff;color:#151a40;border-radius:16px;padding:12px 16px}
+#goal h3{margin:0;font-size:24px;line-height:1.1}
+#goal .gh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+#goal button{background:#eef1ff;border-color:#c9d2ff;color:#151a40}
+#goal button.go{background:#ff5b4a;color:#fff;border-color:#ff5b4a}
+#goal p{margin:2px 0 6px}
+.gsteps{display:grid;gap:0}
+.gstep{display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;padding:8px 0;border-top:1px solid #e3e6f5}
+.gnum{width:30px;height:30px;border-radius:50%;background:#e3e6f5;display:grid;place-items:center;font-weight:700}
+.gstep.done .gnum{background:#2443c9;color:#fff}
+.gstep.done b{text-decoration:line-through;opacity:.6}
+.gstep .tip{color:#4a5285;font-size:14px}
+.gbar{height:8px;background:#e3e6f5;border-radius:4px;overflow:hidden;width:160px}.gbar i{display:block;height:100%;background:#ff5b4a}
+.gcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+.gcard{border:2px solid #e3e6f5;border-radius:14px;padding:12px}
+.gcard.soon{opacity:.55}
+#gmidi{font-weight:500;color:#2443c9}
 #builder{display:grid;gap:10px}
 .bbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .stripw{display:flex;gap:10px;align-items:stretch;background:var(--panel);border-radius:16px;padding:10px}
@@ -161,10 +194,13 @@ kbd{background:rgba(255,255,255,.16);border-radius:5px;padding:0 5px;font:inheri
 </style>
 </head>
 <body>
+<div id="lbanner" class="hide">Learn mode: click any button, slider or pad to learn about it. Press Learn again to go back to making music.</div>
 <div id="app">
 <header>
   <div class="brand">Loomer <small>groovebox</small></div>
   <div class="seg" id="view" aria-label="View"><button data-v="b">Song Builder</button><button data-v="s">Studio</button></div>
+  <button id="goalb">Goals</button>
+  <button id="learnb" title="Turn on, then click anything to learn what it does">Learn</button>
   <div class="tr">
     <button id="play" class="big" title="Play or stop (Space)" aria-label="Play or stop">&#9654;</button>
     <button id="rec" class="big" title="Record into the pattern (.)" aria-label="Record">&#9679;</button>
@@ -187,6 +223,7 @@ kbd{background:rgba(255,255,255,.16);border-radius:5px;padding:0 5px;font:inheri
   </div>
 </header>
 <section id="builder" class="hide">
+  <div id="goal" class="hide"></div>
   <div class="bbar">
     <label class="lbl">Style <select id="bstyle"></select></label>
     <button id="bnew">New song in this style</button>
@@ -283,6 +320,7 @@ kbd{background:rgba(255,255,255,.16);border-radius:5px;padding:0 5px;font:inheri
 <details>
   <summary>Keyboard, MIDI and saving</summary>
   <div class="keys">
+    <div><b>Learn</b> turns on Learn mode: click any button to find out what it does, the music idea behind it, and hear an example. <b>Goals</b> shows step-by-step projects.</div>
     <div><kbd>Space</kbd> play or stop · <kbd>.</kbd> record · <kbd>,</kbd> metronome</div>
     <div><kbd>1</kbd>–<kbd>4</kbd> choose group A to D · <kbd>←</kbd> <kbd>→</kbd> previous or next pattern</div>
     <div><kbd>Q W E R</kbd> <kbd>A S D F</kbd> <kbd>Z X C V</kbd> play the 12 pads</div>
@@ -299,6 +337,7 @@ kbd{background:rgba(255,255,255,.16);border-radius:5px;padding:0 5px;font:inheri
   <div id="plist"></div>
   <div class="btns" style="margin-top:12px"><button id="dlgimp">Open a project file</button><button id="dlgclose">Close</button></div>
 </div></div>
+<aside id="learnp" class="hide" aria-live="polite"></aside>
 <input type="file" id="fin" accept="audio/*" class="hide">
 <input type="file" id="pin" accept=".json,application/json" class="hide">
 </div>
@@ -321,13 +360,19 @@ const SCALES={'Major':[0,2,4,5,7,9,11],'Minor':[0,2,3,5,7,8,10],'Dorian':[0,2,3,
 const SECNAMES=['Intro','Verse','Chorus','Bridge','Drop','Outro'];
 const SECCOL={Intro:'#a6dcff',Verse:'#ffd66e',Chorus:'#ff9a85',Bridge:'#cdb6ff',Drop:'#ffb0dc',Outro:'#bcc8ff'};
 const LANES=['Drums','Percussion','Bass','Melody'];
-const PRESETS=[['Sparse','Main','Busy','Fill'],['Conga','Ticks','Riser','Drop'],['Root','Bounce','Octaves','Long'],['Chords','Stabs','Arp','Tune']];
+const PRESETS=[['Sparse','Main','Busy','Fill'],['Conga','Ticks','Chant','Riser','Drop'],['Root','Bounce','Octaves','Long'],['Chords','Stabs','Arp','Tune']];
 const STYLES={hiphop:{name:'Hip-hop',bpm:90,swing:22,key:9,scale:'Minor',prog:[0,5,2,6],bass:3,mel:0},
   lofi:{name:'Lo-fi',bpm:78,swing:30,key:2,scale:'Dorian',prog:[0,3,6,4],bass:11,mel:0},
   house:{name:'House',bpm:124,swing:8,key:5,scale:'Minor',prog:[0,5,3,4],bass:5,mel:4},
   trap:{name:'Trap',bpm:140,swing:0,key:1,scale:'Minor',prog:[0,5,0,6],bass:8,mel:6},
   pop:{name:'Pop',bpm:112,swing:0,key:0,scale:'Major',prog:[0,4,5,3],bass:2,mel:3}};
-const DRUMS={hiphop:{Sparse:{0:'x.........x.....',5:'x...x...x...x...'},Main:{0:'x......x..x.....',2:'....x.......x...',5:'x.x.x.x.x.x.x.x.'},Busy:{0:'x..x...x..x..x..',2:'....x.......x..o',5:'xoxoxoxoxoxoxoxo',6:'..............o.'}},
+Object.assign(STYLES,{
+  kbubble:{name:'K-pop: bubblegum bounce',bpm:122,swing:6,key:2,scale:'Major',prog:[5,3,0,4],bass:5,mel:3,kpop:1,pads:[[0,3,55],[0,10,48],[1,11,49],[3,3,52],[3,5,50],[3,6,53],[3,9,56],[3,11,57]]},
+  kdark:{name:'K-pop: dark 808',bpm:140,swing:0,key:9,scale:'Minor',prog:[0,5,2,6],bass:8,mel:6,kpop:1,pads:[[0,3,55],[0,10,48],[1,11,49],[2,8,51],[3,3,52],[3,5,50],[3,6,53],[3,9,56],[3,11,57]]},
+  kclub:{name:'K-pop: club bounce',bpm:140,swing:0,key:4,scale:'Minor',prog:[0,5,3,4],bass:8,mel:11,kpop:1,pads:[[0,0,54],[0,3,55],[0,10,48],[1,11,49],[2,8,51],[3,3,52],[3,5,50],[3,6,53],[3,9,56],[3,11,57]]}});
+const DRUMS={kbubble:{Sparse:{0:'x.......x.......',10:'....x.......x...'},Main:{0:'x...x...x...x...',3:'....x.......x...',5:'x.x.x.x.x.x.x.x.',10:'.......x.......x'},Busy:{0:'x...x...x...x...',3:'....x.......x...',5:'xoxoxoxoxoxoxoxo',6:'..o...o...o...o.',10:'..x.......x.....'}},
+  kdark:{Sparse:{1:'x...............',5:'x...x...x...x...'},Main:{1:'x......x..x.....',3:'........x.......',5:'x.xxx.x.x.xxx.xx'},Busy:{1:'x..x...x.xx...x.',3:'........x.......',5:'xxxxxxxxxxxxxxxx',10:'....x.......x...'}},
+  kclub:{Sparse:{0:'x.......x.......',3:'....x.......x...'},Main:{0:'x..x..x.x.x..x..',3:'....x.......x...',5:'..x...x...x...x.'},Busy:{0:'x..x..x.x.x.x.x.',3:'....x..x....x...',5:'x.x.x.x.x.x.x.x.',10:'...x...x...x...x'}},hiphop:{Sparse:{0:'x.........x.....',5:'x...x...x...x...'},Main:{0:'x......x..x.....',2:'....x.......x...',5:'x.x.x.x.x.x.x.x.'},Busy:{0:'x..x...x..x..x..',2:'....x.......x..o',5:'xoxoxoxoxoxoxoxo',6:'..............o.'}},
   lofi:{Sparse:{0:'x.........x.....',9:'o.o.o.o.o.o.o.o.'},Main:{0:'x.....x...x.....',4:'....x.......x...',5:'o.o.o.o.o.o.o.o.'},Busy:{0:'x.....x...x..x..',2:'....x.......x...',5:'oooooooooooooooo',4:'...o.......o....'}},
   house:{Sparse:{0:'x...x...x...x...'},Main:{0:'x...x...x...x...',3:'....x.......x...',5:'..x...x...x...x.'},Busy:{0:'x...x...x...x...',3:'....x.......x...',6:'..o...o...o...o.',9:'oxoxoxoxoxoxoxox'}},
   trap:{Sparse:{1:'x...............',5:'x.x.x.x.x.x.x.x.'},Main:{1:'x......x..x.....',3:'........x.......',5:'xxxxxxxxxxxxxxxx'},Busy:{1:'x..x...x.xx.....',3:'........x.......',5:'xxxxxxxxxxxxxxxx',6:'.......o.......o'}},
@@ -405,6 +450,18 @@ const BANK=[
  ['Marimba',()=>mk(1.2,(d,n)=>{for(let i=0;i<n;i++){const t=i/SR;d[i]=sin(TAU*C4*t)*ex(-t*4)+sin(TAU*4*C4*t)*ex(-t*18)*.4+sin(TAU*10*C4*t)*ex(-t*40)*.15}})],
  ['Glass',()=>mk(2.5,(d,n)=>{for(let i=0;i<n;i++){const t=i/SR;d[i]=sin(TAU*C4*t)*ex(-t*1.5)+sin(TAU*2.76*C4*t)*ex(-t*2.5)*.5+sin(TAU*5.4*C4*t)*ex(-t*4)*.25}})],
 ];
+BANK.push(
+ ['Finger snap',()=>{const h=svf();return mk(.25,(d,n)=>{for(let i=0;i<n;i++){const t=i/SR;d[i]=h(rnd(),2200,.35,1)*ex(-t*70)+sin(TAU*1300*t)*ex(-t*140)*.5}})}],
+ ['Chant hey',()=>mk(.45,(d,n)=>{for(const [k,o] of [[.97,0],[1,.012],[1.05,.02]]){const f1=svf(),f2=svf(),f3=svf();let ph=0;for(let i=0;i<n;i++){const t=i/SR-o;if(t<0)continue;ph+=(190-60*t)*k/SR;const x=((ph-Math.floor(ph))<.12?1:0)+rnd()*.35;d[i]+=(f1(x,560,.12,1)+.7*f2(x,1800,.12,1)+.35*f3(x,2500,.15,1))*Math.min(1,t/.012)*ex(-t*5.5)}}})],
+ ['Whistle lead',()=>{const b=svf();return mk(1.6,(d,n)=>{let ph=0;for(let i=0;i<n;i++){const t=i/SR;ph+=C4*(1+(t>.15?.007*sin(TAU*5.5*t):0))/SR;d[i]=(sin(TAU*ph)+.15*b(rnd(),C4*2,.3,1))*Math.min(1,t/.03)*Math.min(1,(1.6-t)/.2)}})}],
+ ['808 long',()=>mk(2.6,(d,n)=>{let ph=0;for(let i=0;i<n;i++){const t=i/SR;ph+=C2*(1+.04*ex(-t*20))/SR;d[i]=Math.tanh(2*sin(TAU*ph))*ex(-t*.7)*Math.min(1,t/.003)}})],
+ ['Bright pluck',()=>{const f=svf();return mk(1.2,(d,n)=>{for(let i=0;i<n;i++){const t=i/SR;d[i]=f(saw(C4*t)+.6*sq(C4*1.003*t),600+6000*ex(-t*10),.5,0)*ex(-t*4)}})}],
+ ['Sparkle',()=>mk(2,(d,n)=>{for(let i=0;i<n;i++){const t=i/SR;d[i]=sin(TAU*C4*t+sin(TAU*C4*7*t)*2*ex(-t*6))*ex(-t*3)+.4*sin(TAU*C4*2*t)*ex(-t*5)}})],
+ ['Club kick',()=>kick(50,180,9)],
+ ['Clap stack',()=>{const h=svf(),h2=svf();return mk(.5,(d,n)=>{for(let i=0;i<n;i++){const t=i/SR;let e=0;for(const o of[0,.008,.017,.026])if(t>=o)e+=ex(-(t-o)*200);if(t>=.03)e+=.7*ex(-(t-.03)*14);d[i]=h(rnd(),1300,.45,1)*e+h2(rnd(),2600,.4,1)*ex(-t*60)*.6}})}],
+ ['Vox ah',()=>{const f1=svf(),f2=svf(),f3=svf();return mk(1.8,(d,n)=>{let ph=0;for(let i=0;i<n;i++){const t=i/SR;ph+=C4*(1+.01*sin(TAU*5*t))/SR;const x=(ph-Math.floor(ph))<.1?1:0;d[i]=(f1(x,730,.12,1)+.6*f2(x,1090,.12,1)+.3*f3(x,2440,.15,1))*Math.min(1,t/.06)*Math.min(1,(1.8-t)/.3)}})}],
+ ['Supersaw',()=>{const f=svf();return mk(1.8,(d,n)=>{const dt=[-.015,-.009,-.003,.003,.009,.015];for(let i=0;i<n;i++){const t=i/SR;let s=0;dt.forEach((k,j)=>s+=saw(C4*(1+k)*t+j*.17));d[i]=f(s/6,5000,.8,0)*Math.min(1,t/.01)*Math.min(1,(1.8-t)/.3)}})}]);
+const HOOK=5;
 const BANKC=BANK.map(b=>b[1]);
 const samples=new Map(); // sid -> {name, buf, rbuf}
 function mkBuf(chs,sr){const b=new AudioBuffer({length:chs[0].length,sampleRate:sr,numberOfChannels:chs.length});chs.forEach((c,i)=>b.copyToChannel(c,i));return b}
@@ -513,7 +570,7 @@ function click(t,acc){const o=ctx.createOscillator(),g=ctx.createGain();o.freque
 /* ---------- sequencer ---------- */
 const SEQ={playing:false,step:0,next:0,songIdx:0,sceneStep:0,timer:null,rLen:0,rStart:0,lastL:0,q:[],cur:null,stopAt:null,onDone:null};
 const stepDur=()=>60/S.bpm/4;
-function sceneLen(i){const sc=S.scenes[i];if(!sc)return 16;let m=16;sc.forEach((pi,g)=>{const p=S.groups[g].patterns[pi];if(p.ev.length)m=Math.max(m,p.len)});return m}
+function sceneLen(i){const sc=S.scenes[i];if(!sc)return 16;let m=16;sc.forEach((pi,g)=>{const p=S.groups[g].patterns[pi];m=Math.max(m,p.len)});return m}
 function applyScene(i){const sc=S.scenes[i];if(!sc)return;sc.forEach((pi,g)=>S.groups[g].pat=pi);S.scene=i}
 function play(from=0){ensureAudio();if(SEQ.playing)return;SEQ.playing=true;SEQ.step=0;SEQ.sceneStep=0;SEQ.songIdx=0;SEQ.q=[];SEQ.cur=null;
   if(S.mode==='song'){if(!S.song.length){S.mode='pat';lcd('Song is empty','Add sections to the song first')}else{SEQ.songIdx=Math.max(0,Math.min(from,S.song.length-1));applyScene(S.song[SEQ.songIdx]);renderAll()}}
@@ -649,9 +706,9 @@ function wavBytes(chs,sr){const n=chs[0].length,nc=chs.length,buf=new ArrayBuffe
 const inViewer=()=>!!(window.claude&&window.claude.use);
 function bounce(){ensureAudio();if(cap){stopCapture();return}stop();
   const total=S.mode==='song'&&S.song.length?S.song.reduce((a,i)=>a+sceneLen(i),0):Math.max(...S.groups.map(g=>{const p=g.patterns[g.pat];return p.ev.length?p.len:16}))*2;
-  const done=async chs=>{$('bounce').classList.remove('on');if(inViewer()){lcd('Bounce ready','Saving as WebM audio')}else lcd('Bounce ready','Saving WAV');await saveAudio(chs)};
+  const done=async chs=>{goalBounced();$('bounce').classList.remove('on');if(inViewer()){lcd('Bounce ready','Saving as WebM audio')}else lcd('Bounce ready','Saving WAV');await saveAudio(chs)};
   if(inViewer()&&window.MediaRecorder){const dest=ctx.createMediaStreamDestination();N.master.connect(dest);const mr=new MediaRecorder(dest.stream,{mimeType:'audio/webm'}),parts=[];
-    mr.ondataavailable=e=>e.data.size&&parts.push(e.data);mr.onstop=async()=>{N.master.disconnect(dest);$('bounce').classList.remove('on');await saveFile('loomer-bounce.webm',new Blob(parts,{type:'audio/webm'}))};
+    mr.ondataavailable=e=>e.data.size&&parts.push(e.data);mr.onstop=async()=>{goalBounced();N.master.disconnect(dest);$('bounce').classList.remove('on');await saveFile('loomer-bounce.webm',new Blob(parts,{type:'audio/webm'}))};
     mr.start();SEQ.onDone=()=>setTimeout(()=>mr.stop(),1500)}
   else{startCapture(N.master,900,done);SEQ.onDone=()=>setTimeout(stopCapture,1500)}
   $('bounce').classList.add('on');SEQ.noCount=true;play();SEQ.noCount=false;SEQ.stopAt=total;lcd('Bouncing',`${total/16} bars, plus a short tail`)}
@@ -672,12 +729,12 @@ const newId=()=>Date.now().toString(36)+Math.floor(Math.random()*1e6).toString(3
 async function plist(){return (await DB.get('kv','plist'))||[]}
 async function persistNow(){if(!DB.db){$('savest').textContent='Not saved: storage is off, use Save file';return}if(!curId)curId=newId();
   await DB.put('kv','proj:'+curId,JSON.stringify(S,rep));const l=await plist(),t=Date.now(),e=l.find(x=>x.id===curId);if(e){e.name=S.name;e.t=t}else l.push({id:curId,name:S.name,t});
-  await DB.put('kv','plist',l);await DB.put('kv','current',curId);$('savest').textContent='Saved in this browser'}
+  await DB.put('kv','plist',l);await DB.put('kv','current',curId);$('savest').textContent='Saved in this browser';goalTick()}
 function save(){clearTimeout(saveT);saveT=setTimeout(persistNow,400)}
 addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&saveT){clearTimeout(saveT);persistNow()}});addEventListener('pagehide',()=>{clearTimeout(saveT);persistNow()});
 function resetUI(){hist.length=0;fut.length=0;B.sel=0;B.lane=0;B.page=0;applyAll();renderAll()}
 async function openProject(id){const raw=await DB.get('kv','proj:'+id);if(!raw)return false;clearTimeout(saveT);stop();S=fixState(JSON.parse(raw));curId=id;await DB.put('kv','current',id);await loadUserSamples();resetUI();lcdIdle();return true}
-async function createSong(name,style){clearTimeout(saveT);if(DB.db&&curId)await persistNow();stop();S=STYLES[style]?styledProject(style):newProject(false);S.name=(name||'').trim()||(STYLES[style]?STYLES[style].name+' song':'New song');if(!STYLES[style])S.view='b';curId=newId();resetUI();await persistNow();lcd('New song',S.name)}
+async function createSong(name,style,guided){clearTimeout(saveT);if(DB.db&&curId)await persistNow();stop();S=STYLES[style]?styledProject(style,guided):newProject(false);S.name=(name||'').trim()||(STYLES[style]?STYLES[style].name+' song':'New song');if(!STYLES[style])S.view='b';curId=newId();resetUI();await persistNow();lcd('New song',S.name)}
 function fixState(o){const d=newProject(false);const s=Object.assign(d,o);s.fx=Object.assign(newProject(false).fx,o.fx||{});s.sel=Object.assign({g:0,p:0,page:0,step:null},o.sel||{});s.sel.step=null;s.punch=null;s.groups.forEach(gr=>{while(gr.patterns.length<NPAT)gr.patterns.push(emptyPat())});s.recOn=false;while(s.scenes.length<NSC)s.scenes.push(null);s.secNames=Array.from({length:NSC},(_,i)=>(o.secNames||[])[i]||null);s.lane=o.lane||[0,0,1,0];return s}
 async function loadUserSamples(){const need=new Set();S.pads.flat().forEach(p=>p.sid[0]==='u'&&need.add(p.sid));
   for(const sid of need){if(samples.has(sid))continue;const r=await DB.get('smp',sid);if(r)samples.set(sid,{name:r.name,buf:mkBuf(r.ch,r.sr)})}}
@@ -705,8 +762,9 @@ function initMidi(){if(midiTried)return;midiTried=true;
   navigator.requestMIDIAccess().then(acc=>{const hook=()=>{let n=0;acc.inputs.forEach(i=>{i.onmidimessage=onMidi;n++});$('midist').textContent=n?`MIDI: ${n} input${n>1?'s':''}`:'MIDI: no device'};hook();acc.onstatechange=hook})
   .catch(()=>{$('midist').textContent='MIDI: blocked here'})}
 function onMidi(e){const [s,d1,d2]=e.data,c=s&0xf0;
-  if(c===0x90&&d2>0){if(S.midiMode==='pads'&&d1>=36&&d1<48)padDown(S.sel.g,d1-36,'m'+d1,d2/127);else noteDown(d1-60,'m'+d1,d2/127)}
-  else if(c===0x80||(c===0x90&&d2===0)){const h=held.get('m'+d1);if(h)padUp('m'+d1);pianoLit(d1-60-S.oct*12,false)}
+  const g=S.sel.g,root=g===2?36:60;
+  if(c===0x90&&d2>0){midiSeen(d1,d2);if(g<2&&S.view==='b')padDown(g,d1%12,'m'+d1,d2/127);else if(S.view!=='b'&&S.midiMode==='pads'&&d1>=36&&d1<48)padDown(g,d1-36,'m'+d1,d2/127);else noteDown(d1-root,'m'+d1,d2/127)}
+  else if(c===0x80||(c===0x90&&d2===0)){noteUp('m'+d1,d1-root)}
   else if(c===0xB0&&d1===1){S.fader=d2/127;$('fader').value=S.fader;applyPunch()}}
 
 /* ---------- UI ---------- */
@@ -757,7 +815,7 @@ function renderSound(){const pd=selPad();$('name').value=pd.name;$('src').value=
   $('pmode').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===pd.mode));$('choke').value=pd.choke;$('revb').classList.toggle('on',pd.rev);
   sliders($('psl'),PSL,pd,'p_');drawWave()}
 function renderSrc(){const opts=BANK.map((b,i)=>`<option value="b${i}">${esc(b[0])}</option>`);
-  let h=GLAB.map((l,g)=>`<optgroup label="Built-in ${l}">${opts.slice(g*12,g*12+12).join('')}</optgroup>`).join('');
+  let h=GLAB.map((l,g)=>`<optgroup label="Built-in ${l}">${opts.slice(g*12,g*12+12).join('')}</optgroup>`).join('')+`<optgroup label="Built-in K-pop pack">${opts.slice(48).join('')}</optgroup>`;
   const us=[...samples.entries()].filter(([k])=>k[0]==='u');if(us.length)h+=`<optgroup label="Your samples">${us.map(([k,s])=>`<option value="${esc(k)}">${esc(s.name)}</option>`).join('')}</optgroup>`;
   $('src').innerHTML=h;$('src').value=selPad().sid}
 function renderScenes(){$('scenes').innerHTML=S.scenes.map((sc,i)=>`<button data-i="${i}" class="${i===S.scene?'on':''} ${sc?'has':''}" title="${sc?'Patterns '+sc.map((p,g)=>'ABCD'[g]+(p+1)).join(' '):'Empty'}">${i+1}</button>`).join('');$('scnum').textContent=S.scene+1}
@@ -768,7 +826,7 @@ function renderMix(){$('mix').innerHTML=S.groups.map((gr,g)=>`<div><span style="
 function renderFx(){$('dtime').innerHTML=DTIMES.map((d,i)=>`<option value="${i}">${d[0]}</option>`).join('');$('dtime').value=S.fx.dTime;sliders($('fsl'),FSL,S.fx,'f_')}
 function renderTop(){$('bpm').value=S.bpm;$('swing').value=S.swing;$('metro').classList.toggle('on',S.metro);$('quant').classList.toggle('on',S.quant);$('rec').classList.toggle('on',!!S.recOn);
   $('mode').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.m===S.mode));$('kbd').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.k===S.kbd));$('midim').value=S.midiMode}
-function renderAll(){applyView();renderBuilder();renderTop();renderGroups();renderPads();renderPiano();renderPunch();renderPats();updGrid();renderSrc();renderSound();renderScenes();renderSong();renderMix();renderFx();lcdIdle();$('pname').value=S.name||''}
+function renderAll(){applyView();renderGoal();renderBuilder();renderTop();renderGroups();renderPads();renderPiano();renderPunch();renderPats();updGrid();renderSrc();renderSound();renderScenes();renderSong();renderMix();renderFx();lcdIdle();$('pname').value=S.name||''}
 function applyAll(){if(!ctx)return;for(let g=0;g<NG;g++)for(let p=0;p<NP;p++)applyStrip(g,p);applyMix();applyFx();buildIR()}
 function selectGroup(g){S.sel.g=g;S.sel.p=Math.min(S.sel.p,11);S.sel.step=null;renderGroups();renderPads();renderPats();updGrid();renderSound();lcdIdle();save()}
 function setPattern(i){const g=S.sel.g;S.groups[g].pat=(i+NPAT)%NPAT;S.sel.step=null;renderPats();updGrid();lcdIdle();save()}
@@ -924,6 +982,7 @@ function gen(g,name,pat,st){if(pat.len<16)pat.len=16;const L=pat.len,bars=L/16,e
       if(name==='Fill'&&b===bars-1){rows(D.Main,off,12);put(off+12,7,110);put(off+13,7,90);put(off+14,8,110);put(off+15,8,100)}else rows(name==='Fill'?D.Main:D[name],off);
       if(name==='Busy'&&b===0)put(0,11,90)}}
   else if(g===1){for(let b=0;b<bars;b++){const off=b*16;if(name==='Conga')rows({1:'...x.....x...x..',7:'......o.......o.'},off);if(name==='Ticks')rows({6:'.o.o.o.o.o.o.o.o',0:'....x.......x...'},off)}
+    if(name==='Chant')for(let b=0;b<bars;b++)rows({11:'....x.......x...'},b*16);
     if(name==='Riser')put(Math.max(0,L-Math.ceil(1.6/stepDur())),4,110);if(name==='Drop'){put(0,9,120);put(0,5,90)}}
   else if(g===2){const p=S.lane[2];for(let b=0;b<bars;b++){const off=b*16,r=wrap(degSemi(st.prog[b%st.prog.length]));
       if(name==='Root'){put(off,p,110,r,7);put(off+8,p,100,r,7)}
@@ -936,14 +995,15 @@ function gen(g,name,pat,st){if(pat.len<16)pat.len=16;const L=pat.len,bars=L/16,e
       if(name==='Arp')for(let i=0;i<8;i++)put(off+i*2,p,i%4?85:105,ch[i%3]+(Math.floor(i/3)%2?12:0),2);
       if(name==='Tune')(b%2?[[0,0,2],[2,2,2],[4,4,4],[10,5,2],[12,4,4]]:[[0,4,3],[4,2,2],[6,0,2],[8,2,6]]).forEach(([s,dd,l])=>put(off+s,p,100,degSemi(deg+dd)+sh+12,l))}}
   pat.ev=ev}
-function styledProject(key){const st=STYLES[key],keep=S;S=newProject(false);
+function styledProject(key,guided){const st=STYLES[key],keep=S;S=newProject(false);
   Object.assign(S,{bpm:st.bpm,swing:st.swing,key:st.key,scale:st.scale,style:key,lock:true,view:'b',mode:'song',lane:[0,0,st.bass,st.mel]});
-  const plan=[['Intro',[['Sparse',1],null,null,['Chords',4]]],['Verse',[['Fill',4],['Ticks',1],['Root',4],['Stabs',4]]],['Chorus',[['Busy',1],['Conga',1],['Bounce',4],['Arp',4]]],['Outro',[['Sparse',1],null,null,['Chords',4]]]];
-  const idx={};plan.forEach(([nm,lanes],i)=>{const pats=[];for(let g=0;g<NG;g++){const pi=freePat(g),pat=S.groups[g].patterns[pi];pat.len=16;pat.ev=[];const L=lanes[g];if(L){pat.len=L[1]*16;gen(g,L[0],pat,st)}pats.push(pi);S.scenes[i]=pats.slice()}
+  for(const [g,p,bi] of st.pads||[])Object.assign(S.pads[g][p],{sid:'b'+bi,name:BANK[bi][0]});
+  const plan=guided?[['Intro',[['Sparse',1],null,[null,4],[null,4]]],['Verse',[['Fill',4],['Ticks',1],[null,4],[null,4]]],['Chorus',[['Busy',1],[null,1],[null,4],[null,4]]],['Outro',[['Sparse',1],null,[null,4],[null,4]]]]:st.kpop?[['Intro',[['Sparse',1],null,null,['Chords',4]]],['Verse',[['Fill',4],['Ticks',1],['Root',4],['Stabs',4]]],['Chorus',[['Busy',1],['Chant',1],['Bounce',4],['Arp',4]]],['Outro',[['Sparse',1],null,null,['Chords',4]]]]:[['Intro',[['Sparse',1],null,null,['Chords',4]]],['Verse',[['Fill',4],['Ticks',1],['Root',4],['Stabs',4]]],['Chorus',[['Busy',1],['Conga',1],['Bounce',4],['Arp',4]]],['Outro',[['Sparse',1],null,null,['Chords',4]]]];
+  const idx={};plan.forEach(([nm,lanes],i)=>{const pats=[];for(let g=0;g<NG;g++){const pi=freePat(g),pat=S.groups[g].patterns[pi];pat.len=16;pat.ev=[];const L=lanes[g];if(L){pat.len=L[1]*16;if(L[0])gen(g,L[0],pat,st)}pats.push(pi);S.scenes[i]=pats.slice()}
     S.scenes[i]=pats;S.secNames[i]=nm;idx[nm]=i});
   S.song=[idx.Intro,idx.Verse,idx.Chorus,idx.Verse,idx.Chorus,idx.Outro];S.scene=0;applyScene(idx.Intro);
   const out=S;S=keep;return out}
-function startPlay(){if(S.view==='b'&&S.song.length){S.mode='song';renderTop();play(B.sel)}else play()}
+function startPlay(){if(S.view==='b'&&S.song.length){if(S.recOn){S.mode='pat';const si=secIdx();if(si!=null)applyScene(si);renderTop();play();lcd('Recording loops this section','Press Stop when you are happy')}else{S.mode='song';renderTop();play(B.sel)}}else play()}
 function applyView(){const b=S.view==='b';$('builder').classList.toggle('hide',!b);$('main').classList.toggle('hide',false);
   ['seqsec','sndsec'].forEach(id=>$(id).classList.toggle('hide',b));document.querySelector('footer').classList.toggle('hide',b);
   if(b&&$('padsec').parentNode!==$('bside'))$('bside').appendChild($('padsec'));if(!b&&$('padsec').parentNode!==$('main'))$('main').prepend($('padsec'));
@@ -1021,8 +1081,8 @@ $('lanes').addEventListener('click',e=>{const t=e.target;if(t.tagName==='SELECT'
   if(t.dataset.cl){commit();bPat(g).ev=[];renderLanes();renderBEd();save();lcd(`${LANES[g]} cleared`,'Undo brings it back');return}
   if(t.dataset.mu){S.groups[g].mute=!S.groups[g].mute;applyMix();renderLanes();renderMix();renderGroups();save();return}
   selectLane(g)});
-$('lanes').addEventListener('change',e=>{const g=e.target.dataset.ls;if(g==null)return;const gi=+g,p=+e.target.value;S.lane[gi]=p;
-  for(const pat of S.groups[gi].patterns)for(const ev of pat.ev)ev.p=p;S.sel.g=gi;S.sel.p=p;B.lane=gi;renderLanes();renderBEd();renderPads();renderSound();save();ensureAudio();trigger(gi,p,ctx.currentTime,.9,0,.4)});
+$('lanes').addEventListener('change',e=>{const g=e.target.dataset.ls;if(g==null)return;const gi=+g,p=+e.target.value,was=S.lane[gi];S.lane[gi]=p;for(const pat of S.groups[gi].patterns)for(const ev of pat.ev)if(ev.p===was)ev.p=p;
+  S.sel.g=gi;S.sel.p=p;B.lane=gi;renderLanes();renderBEd();renderPads();renderSound();save();ensureAudio();trigger(gi,p,ctx.currentTime,.9,0,.4)});
 $('bed').addEventListener('click',e=>{const b=e.target.closest('#bpages button');if(b){B.page=+b.dataset.pg;renderBEd()}});
 $('bed').addEventListener('change',e=>{if(e.target.id==='bnlen')B.nlen=+e.target.value});
 $('bed').addEventListener('pointerdown',e=>{const c=e.target.closest('.c');if(!c||c.classList.contains('off'))return;e.preventDefault();ensureAudio();
@@ -1050,14 +1110,215 @@ $('plist').onclick=async e=>{const b=e.target.closest('button');if(!b)return;con
 $('pname').oninput=e=>{S.name=e.target.value||'Untitled';save()};
 $('chopb').onclick=()=>{const b=$('chopb');if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent='Replaces the 12 pads: click again';setTimeout(()=>{b.dataset.arm='';b.textContent='Chop to pads'},3000);return}b.dataset.arm='';b.textContent='Chop to pads';chop($('chopm').value)};
 
+/* ---------- piano keyboard check ---------- */
+let lastMidi=null;
+function midiSeen(n,v){lastMidi={n,v};if(GOAL&&!GOAL.done.connect){GOAL.midi=true;goalTick()}const el=$('gmidi');if(el)el.textContent=`Heard ${NOTES[n%12]}${Math.floor(n/12)-1}, strength ${v} of 127`}
+
+/* ---------- goals ---------- */
+let GOAL=null;
+const saveGoal=()=>{if(DB.db)DB.put('kv','goal',GOAL)};
+const chorusPos=()=>S.song.findIndex(si=>secName(si)==='Chorus');
+const chorusPat=g=>{const i=chorusPos();if(i<0)return null;return S.groups[g].patterns[S.scenes[S.song[i]][g]]};
+const onGoalSong=()=>GOAL&&GOAL.songId&&GOAL.songId===curId;
+function chordName(d){const r=degSemi(d),q=degSemi(d+2)-r;return NOTES[((r%12)+12)%12]+(scl().length!==7?'':q===3?'m':'')}
+function progNames(){const st=STYLES[S.style];return st?st.prog.map(chordName):['Am','F','C','G']}
+function bassNames(){const st=STYLES[S.style];return st?st.prog.map(d=>NOTES[((degSemi(d)%12)+12)%12]):['A','F','C','G']}
+function prep(g,kind){ensureAudio();if(SEQ.playing)stop();const i=chorusPos();if(i>=0)selectSection(i);selectLane(g);
+  if(kind==='hook'){S.sel.p=HOOK;S.lock=true;renderPads();renderSound();renderPiano();renderBuilder()}
+  S.recOn=true;renderTop();lcd('Ready to record',`Press Play or Space, wait for 4 clicks, then play`)}
+function goalBounced(){if(GOAL){GOAL.bounced=true;goalTick()}}
+const GOALS={hook:{name:'Make a hook',sub:'Build the catchy chorus of a K-pop style song, played on your piano. About 15 minutes.',steps:[
+  {id:'connect',t:'Connect your piano',txt:()=>'Plug the piano\'s USB cable into the computer and switch the piano on. If Chrome asks to use MIDI devices, click Allow. Then play any key.',
+    extra:()=>`<p id="gmidi">${lastMidi?`Heard a note: it works!`:esc($('midist').textContent)}</p>`,check:()=>GOAL.midi,acts:[['Skip: I\'ll use the computer keyboard','skip']]},
+  {id:'beat',t:'Pick your beat',txt:()=>'Choose the feel of your song. Each one starts a new song with drums already playing, so you can add your own parts on top.',
+    check:()=>onGoalSong(),acts:[['Bubblegum bounce','style:kbubble','go'],['Dark 808','style:kdark','go'],['Club bounce','style:kclub','go']]},
+  {id:'chords',t:'Play 4 chords in the chorus',txt:()=>`Press Get ready, then Play. After 4 clicks, play one chord per bar and hold it down. This beat is in ${NOTES[S.key]} ${S.scale.toLowerCase()}: try ${progNames().join(', ')}.`,
+    tip:'Scale lock is on, so a wrong note slides to the nearest note that fits. Not happy? Press Undo and try again.',
+    check:()=>onGoalSong()&&(chorusPat(3)?.ev.filter(e=>e.p!==HOOK).length||0)>=6,acts:[['Get ready','prep:3:chords','go'],['Show me','show:chords']]},
+  {id:'bass',t:'Add a bass line',txt:()=>`Press Get ready, then Play. Play the lowest note of each chord at the start of each bar: ${bassNames().join(', ')}. Use the left side of the piano.`,
+    tip:'Bass and chords that start together make the song feel solid.',
+    check:()=>onGoalSong()&&(chorusPat(2)?.ev.length||0)>=4,acts:[['Get ready','prep:2:bass','go'],['Show me','show:bass']]},
+  {id:'hook',t:'Play the hook',txt:()=>'The hook is the short tune everyone remembers. Press Get ready, then Play, and play a tune on the right side of the piano with the Whistle lead sound.',
+    tip:'Use only 3 or 4 notes and repeat the same rhythm twice. Short and repeated is catchy.',
+    check:()=>onGoalSong()&&(chorusPat(3)?.ev.filter(e=>e.p===HOOK).length||0)>=4,acts:[['Get ready','prep:3:hook','go'],['Show me','show:hook']]},
+  {id:'voice',t:'Add your voice',txt:()=>'Record yourself shouting "Hey!" or clapping. It goes on pad V of the Percussion lane. Then press Put it on the beat. You can also play your voice on the piano like an instrument.',
+    tip:'Recording starts when you make a sound and stops after 2 seconds of quiet.',
+    check:()=>onGoalSong()&&(chorusPat(1)?.ev.some(e=>e.p===11)||false),acts:[['Record my voice','voice:rec','go'],['Use the built-in chant','voice:builtin'],['Put it on the beat','voice:beat'],['Play it on the piano','voice:keys']]},
+  {id:'listen',t:'Hear your song and save it',txt:()=>'Play the whole song from the start. When you like it, save it as audio to share with your family.',
+    check:()=>!!GOAL.bounced,acts:[['Play from the start','listen:play','go'],['Save as audio','listen:save']]}]},
+  dance:{name:'Make a dance break',sub:'Build-up, drop and a beat switch. Coming in the next update.',soon:true},
+  comeback:{name:'Make a comeback',sub:'Invent your own group and make a full song with a key change. Coming soon.',soon:true}};
+function goalTick(){if(!GOAL||!GOAL.id)return;const g=GOALS[GOAL.id];let ch=false;for(const st of g.steps)if(!GOAL.done[st.id]&&st.check()){GOAL.done[st.id]=true;ch=true;lcd('Step done!',st.t)}if(ch){saveGoal();renderGoal()}}
+function renderGoal(){const el=$('goal');if(!GOAL||!GOAL.open||S.view!=='b'){el.classList.add('hide');$('goalb').classList.toggle('on',false);return}el.classList.remove('hide');$('goalb').classList.add('on');
+  if(!GOAL.id){el.innerHTML=`<div class="gh"><h3>Pick a goal</h3><button data-ga="close">Hide</button></div><p>Pick something to make. Each goal is a few short steps, and you can always go off and create freely.</p><div class="gcards">${Object.entries(GOALS).map(([k,g])=>`<div class="gcard ${g.soon?'soon':''}"><b>${g.name}</b><p>${g.sub}</p>${g.soon?'':`<button class="go" data-ga="start:${k}">Start</button>`}</div>`).join('')}</div>`;return}
+  const G=GOALS[GOAL.id],n=G.steps.filter(x=>GOAL.done[x.id]).length,cur=G.steps.find(x=>!GOAL.done[x.id]);
+  el.innerHTML=`<div class="gh"><div><h3>${G.name}</h3><span>${n} of ${G.steps.length} steps done</span></div><div class="gbar"><i style="width:${n/G.steps.length*100}%"></i></div><div class="btns"><button data-ga="pick">Other goals</button><button data-ga="close">Hide</button></div></div>`+
+   (cur?'':`<p style="font-size:18px"><b>You made your first hook!</b> Keep adding to your song, try the Learn button to discover more, or pick another goal.</p>`)+
+   `<div class="gsteps">${G.steps.map((st,i)=>{const d=GOAL.done[st.id],isCur=st===cur;return`<div class="gstep ${d?'done':''}"><span class="gnum">${d?'✓':i+1}</span><div><b>${st.t}</b>${isCur?`<p>${esc(st.txt())}</p>${st.extra?st.extra():''}${st.tip?`<p class="tip">${esc(st.tip)}</p>`:''}<div class="btns">${st.acts.map(([l,a,c])=>`<button data-ga="${a}" class="${c||''}">${esc(l)}</button>`).join('')}<button data-ga="done:${st.id}">Mark done</button></div>`:''}</div></div>`}).join('')}</div>`}
+function goalAct(a){const [k,v,w]=a.split(':');
+  if(k==='close'){GOAL.open=false;saveGoal();renderGoal();return}
+  if(k==='pick'){GOAL.id=null;saveGoal();renderGoal();return}
+  if(k==='start'){GOAL={id:v,open:true,done:{},midi:GOAL.midi,songId:null};saveGoal();renderGoal();return}
+  if(k==='skip'){GOAL.done.connect=true;saveGoal();renderGoal();return}
+  if(k==='done'){GOAL.done[v]=true;saveGoal();renderGoal();return}
+  if(k==='style'){createSong('My first hook',v,true).then(()=>{GOAL.songId=curId;saveGoal();goalTick();renderGoal();lcd('Your beat is ready','Press Play to hear it')});return}
+  if(!onGoalSong()&&k!=='voice'&&k!=='listen'){lcd('Open your goal song first','Use Songs, or pick a beat again');return}
+  if(k==='prep')prep(+v,w);
+  if(k==='show'){commit();const st=STYLES[S.style]||STYLES.hiphop;
+    if(v==='chords'){const p=chorusPat(3);const keep=p.ev.filter(e=>e.p===HOOK);gen(3,'Chords',p,st);p.ev.push(...keep)}
+    if(v==='bass')gen(2,'Root',chorusPat(2),st);
+    if(v==='hook'){const p=chorusPat(3),tmp={len:p.len,ev:[]},was=S.lane[3];S.lane[3]=HOOK;gen(3,'Tune',tmp,st);S.lane[3]=was;p.ev=p.ev.filter(e=>e.p!==HOOK).concat(tmp.ev)}
+    renderBuilder();save();lcd('Here is an example','Press Play to hear it, or Undo to remove it')}
+  if(k==='voice'){if(v==='rec'){S.sel.g=1;S.sel.p=11;renderPads();micToggle()}
+    if(v==='builtin'){Object.assign(S.pads[1][11],{sid:'b49',name:'Chant hey',start:0,end:1,rev:false});ensureAudio();trigger(1,11,ctx.currentTime);renderPads();save()}
+    if(v==='beat'){const p=chorusPat(1);if(!p)return;commit();gen(1,'Chant',p,STYLES[S.style]||STYLES.hiphop);renderBuilder();save();lcd('Your voice is on the beat','Press Play to hear it')}
+    if(v==='keys'){const src=S.pads[1][11];Object.assign(S.pads[3][8],{sid:src.sid,name:src.name.slice(0,18)+' keys',start:src.start,end:src.end,mode:'key',rev:false});selectLane(3);S.sel.p=8;renderPads();renderSound();save();lcd('Your voice is on the keys','Play the piano to hear it at different notes')}}
+  if(k==='listen'){if(v==='play'){if(SEQ.playing)stop();S.recOn=false;B.sel=0;S.mode='song';renderBuilder();startPlay()}if(v==='save')bounce()}
+  goalTick();renderGoal()}
+$('goal').addEventListener('click',e=>{const b=e.target.closest('button[data-ga]');if(b)goalAct(b.dataset.ga)});
+$('goalb').onclick=()=>{if(!GOAL)GOAL={id:null,open:true,done:{}};GOAL.open=!(GOAL.open&&S.view==='b');if(S.view!=='b'){S.view='b';renderAll()}saveGoal();renderGoal()};
+
+/* ---------- learn: examples ---------- */
+const sidByName={};BANK.forEach((b,i)=>sidByName[b[0]]=sidByName[b[0]]||'b'+i);
+const demoSrc=[];let demoT=null;
+function playSid(sid,t,o={}){const s=samples.get(sid);if(!s)return;const buf=o.rev?revBuf(s):s.buf;const src=ctx.createBufferSource();src.buffer=buf;const rate=2**((o.n||0)/12);src.playbackRate.value=rate;
+  const g=ctx.createGain(),amp=(o.v??.85)**2,a=Math.max(.002,o.atk||0);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(amp,t+a);
+  const st=(o.start||0)*buf.duration,len=Math.max(.01,((o.end??1)-(o.start||0))*buf.duration);let end=t+len/rate;
+  if(o.dur&&t+o.dur<end){const r=o.rel??.06,e2=Math.max(t+a,t+o.dur);g.gain.setValueAtTime(amp,e2);g.gain.linearRampToValueAtTime(0,e2+r);end=Math.min(end,e2+r)}
+  let last=g;if(o.cut){const f=ctx.createBiquadFilter();f.type='lowpass';f.frequency.value=o.cut;f.Q.value=o.q||.7;last.connect(f);last=f;if(o.sweep){f.frequency.setValueAtTime(o.cut,t);f.frequency.exponentialRampToValueAtTime(o.sweep,end)}}
+  if(o.pan!=null){const p=ctx.createStereoPanner();p.pan.value=o.pan;last.connect(p);last=p}
+  src.connect(g);last.connect(N.pre);if(o.d){const x=gain(o.d);last.connect(x);x.connect(N.dIn)}if(o.r){const x=gain(o.r);last.connect(x);x.connect(N.rIn)}
+  src.start(t,st,len);src.stop(end+.02);demoSrc.push(src);src.onended=()=>{const i=demoSrc.indexOf(src);if(i>=0)demoSrc.splice(i,1)}}
+function resetFx(){if(!ctx||S.punch)return;const t=ctx.currentTime;for(const [nd,v] of [[N.lpf.frequency,20000],[N.hpf.frequency,10],[N.chop.gain,1],[N.toD.gain,0],[N.dFb.gain,S.fx.dFb]]){nd.cancelScheduledValues(0);nd.setValueAtTime(v,t)}N.lpf.Q.value=.7;N.hpf.Q.value=.7;N.crush.curve=null;applyFx()}
+function stopDemo(){clearTimeout(demoT);for(const s of demoSrc.slice())try{s.stop()}catch(e){}demoSrc.length=0;resetFx()}
+function playDemo(spec){ensureAudio();if(SEQ.playing)stop();stopDemo();const bpm=spec.bpm||110,sd=60/bpm/4,t0=ctx.currentTime+.1;let endS=0;
+  for(const [s,name,n=0,l=1,v=.85,o={}] of spec.ev){const sw=(Math.floor(s)%2&&spec.sw)?spec.sw*sd*.66:0,t=t0+s*sd+sw;endS=Math.max(endS,s+l);
+    if(name==='CLICK'){click(t,o.acc);continue}const sid=name==='LOOP'?'demo-loop':sidByName[name];if(sid)playSid(sid,t,{n,v,dur:o.full?0:l*sd,...o})}
+  if(spec.fx)spec.fx(t0,sd,endS*sd);demoT=setTimeout(resetFx,(endS*sd+1.5)*1000);return endS*sd}
+const BEAT=(o=0,bars=1,k='Kick',sn='Snare',hh='Hat')=>{const e=[];for(let b=0;b<bars;b++){const x=o+b*16;e.push([x,k],[x+8,k],[x+10,k,0,1,.6],[x+4,sn],[x+12,sn]);for(let s=0;s<16;s+=2)e.push([x+s,hh,0,1,s%4?.45:.7])}return e};
+const CH={Am:[-3,0,4],F:[-7,-3,0],C:[0,4,7],G:[-5,-1,2],Dm:[2,5,9],Em:[4,7,11]};
+const chordsEv=(names,start=0,len=16,snd='E-piano',v=.6)=>names.flatMap((c,i)=>CH[c].map(n=>[start+i*len,snd,n,len-1,v]));
+const HOOKN=[[0,4,2],[2,4,1],[3,7,2],[6,4,2],[8,2,2],[10,0,2],[12,2,3]];
+const hookEv=(start=0,snd='Whistle lead',sh=0)=>HOOKN.map(([s,n,l])=>[start+s,snd,n+sh,l,.8]);
+function demoLoop(){if(samples.has('demo-loop'))return;const sr=SR,bar=Math.floor(sr*2.4),d=new Float32Array(bar),add=(nm,at,v=1)=>{const x=samples.get(sidByName[nm]).buf.getChannelData(0),o=Math.floor(at*bar/16);for(let i=0;i<x.length&&o+i<bar;i++)d[o+i]+=x[i]*v};
+  [0,6,8].forEach(s=>add('Kick',s));[4,12].forEach(s=>add('Snare',s,.8));for(let s=0;s<16;s+=2)add('Hat',s,s%4?.3:.5);add('Clap',12,.5);let m=0;for(const x of d)m=Math.max(m,Math.abs(x));for(let i=0;i<bar;i++)d[i]*=.9/m;samples.set('demo-loop',{name:'Demo loop',buf:mkBuf([d],sr)})}
+const SL=(i,n=8)=>({start:i/n,end:(i+1)/n,full:1});
+const fxRamp=(node,a,b)=>(t0,sd,T)=>{node.cancelScheduledValues(0);node.setValueAtTime(a,t0);node.exponentialRampToValueAtTime(b,t0+T*.75);node.setValueAtTime(b,t0+T*.75);node.exponentialRampToValueAtTime(a,t0+T)};
+
+/* ---------- learn: topics ---------- */
+const L=(t,what,idea,tr,demos=[],rel=[])=>({t,what,idea,try:tr,demos,rel});
+const LEARN={
+ play:L('Play and Stop','Starts and stops your music. In Song Builder it plays from the section you picked. Space does the same.','Music happens in time: the beat keeps going round and round while you listen and add parts.','Pick the Chorus block, then press Play to hear only from there.',[['Hear a beat with chords',()=>({ev:[...BEAT(0,2),...chordsEv(['Am','F'],0,16)]})]],['tempo','record','sections']),
+ record:L('Record','Turn Record on, press Play, and whatever you play on the pads, piano or keyboard is saved into the music. In Song Builder it loops the section you picked.','Before recording you hear 4 clicks, called a count-in. It tells you how fast the beat is so you come in on time.','Turn Record on, press Play, wait for 4 clicks, then play a chord at the start of each bar.',[['Hear a count-in',()=>({ev:[[0,'CLICK',0,1,1,{acc:1}],[4,'CLICK'],[8,'CLICK'],[12,'CLICK'],...BEAT(16,1),...chordsEv(['C'],16)]})]],['snap','metronome','undo']),
+ tempo:L('Tempo (BPM)','Sets how fast your song is. BPM means beats per minute. Tap lets you tap the speed with your finger.','Most dance-pop is about 110 to 130 BPM. Trap-style songs often sit near 140 but feel half as fast, because the snare hits only once per bar.','Change the BPM from 100 to 130 and listen to the energy change.',[['Slow: 80 BPM',()=>({bpm:80,ev:BEAT(0,2)})],['Fast: 135 BPM',()=>({bpm:135,ev:BEAT(0,3)})]],['swing','metronome']),
+ swing:L('Swing','Pushes every other small step a little later, so the rhythm bounces instead of marching.','Straight rhythm sounds tight and robotic. Swing sounds relaxed and groovy. Lo-fi and hip-hop use a lot; most dance-pop uses a little.','Set Swing to 0, then to 40, while the beat plays.',[['Straight',()=>({ev:[...BEAT(0,2)].concat(Array.from({length:32},(_,i)=>[i,'Shaker',0,1,i%2?.4:.6]))})],['Swung',()=>({sw:.6,ev:[...BEAT(0,2)].concat(Array.from({length:32},(_,i)=>[i,'Shaker',0,1,i%2?.4:.6]))})]],['tempo','nudge']),
+ metronome:L('Click (metronome)','Plays a click on every beat while the music runs, so you can keep in time.','A bar in most pop songs has 4 beats. The first beat, called the downbeat, gets the higher click.','Turn Click on and count 1, 2, 3, 4 along with it.',[['Clicks with a beat',()=>({ev:[0,4,8,12,16,20,24,28].map((s,i)=>[s,'CLICK',0,1,1,{acc:i%4===0}]).concat(BEAT(0,2))})]],['tempo','record']),
+ snap:L('Snap','When Snap is on, the notes you record jump to the nearest step of the grid, so they line up perfectly.','Real players are never exactly on time. Snapping, also called quantizing, tidies the timing. Turning it off keeps your human feel.','Record a part with Snap off, then again with Snap on, and compare.',[['Played loosely',()=>({ev:[...BEAT(0,1)].concat(hookEv(0).map((e,i)=>[e[0]+[.3,-.25,.35,.2,-.3,.25,.3][i],...e.slice(1)]))})],['Snapped to the grid',()=>({ev:[...BEAT(0,1),...hookEv(0)]})]],['record','nudge']),
+ song:L('Song mode','Plays your sections one after another, like a real song: intro, verse, chorus and so on.','Songs repeat parts on purpose. Hearing the chorus again is what makes it stick in your head.','Make sure your song has at least two Chorus blocks.',[['Hear a tiny song',()=>({ev:[...Array.from({length:8},(_,i)=>[i*2,'Hat',0,1,.6]),...BEAT(16,1),...BEAT(32,1),...chordsEv(['Am'],32),...hookEv(32)]})]],['sections','repeat']),
+ sections:L('Sections','Each coloured block is a part of your song. Add blocks with the + buttons and click one to work on it.','Pop songs are built from sections. The intro starts things, verses tell the story, the chorus is the big catchy part, the bridge brings something new, and the outro ends it.','Add a Bridge between your second chorus and the outro.',[['Intro, verse, chorus',()=>({ev:[...Array.from({length:8},(_,i)=>[i*2,'Hat',0,1,.6]),...chordsEv(['Am'],0,16,'Pad',.4),...BEAT(16,1),...chordsEv(['F'],16,16,'Pad',.4),...BEAT(32,1),...chordsEv(['C'],32),...hookEv(32)]})]],['song','repeat','arrange','drop']),
+ bars:L('Bars and length','Sets how long a section or pattern is, counted in bars.','A bar is one group of 4 beats. Most song sections are 4 or 8 bars long, and chords often change once per bar.','Make your chorus 8 bars long and add a different ending.',[['A 1-bar loop',()=>({ev:[...BEAT(0,1),...hookEv(0),...BEAT(16,1),...hookEv(16)]})],['A 2-bar pattern',()=>({ev:[...BEAT(0,1),...hookEv(0),...BEAT(16,1),...hookEv(16,undefined,-2)]})]],['sections','pattern']),
+ repeat:L('Repeat it and Make different','Repeat it plays the same section again. Make this one different makes a copy you can change without changing the original.','Repetition with small changes is the secret of catchy music. The second chorus often adds an extra layer.','Repeat your chorus, then make the second one different by adding hand claps.',[['Same hook twice',()=>({ev:[...BEAT(0,2),...chordsEv(['Am','F'],0,16),...hookEv(0),...hookEv(16)]})],['Second time different',()=>({ev:[...BEAT(0,1),...BEAT(16,1,'Club kick','Clap stack'),...chordsEv(['Am','F'],0,16),...hookEv(0),...hookEv(16,'Bright pluck',12)]})]],['sections','arrange']),
+ arrange:L('Move and Remove','Moves the selected section earlier or later in the song, or removes it.','Arranging means choosing the order of the parts. A good order builds energy and gives the ear a rest now and then.','Try moving the Bridge to just before the last chorus.',[['Quiet first, then big',()=>({ev:[...chordsEv(['Am','F'],0,16,'Pad'),...BEAT(32,2),...chordsEv(['Am','F'],32,16),...hookEv(32)]})],['Big all the time',()=>({ev:[...BEAT(0,4),...chordsEv(['Am','F','Am','F'],0,16),...hookEv(0),...hookEv(32)]})]],['sections','repeat']),
+ undo:L('Undo','Takes back your last change to the music. Ctrl and Z do the same.','Making music is trying things. Undo makes it safe to experiment.','Clear a lane on purpose, then press Undo to bring it back.',[],['record']),
+ presets:L('Pattern buttons','Each lane has ready-made patterns. One click fills the lane for the section you picked, in your song\'s style.','Producers often start from a simple pattern and change it. Sparse patterns leave space; busy ones bring energy.','Use Sparse in the verse and Busy in the chorus.',[['Sparse drums',()=>({ev:[[0,'Kick'],[8,'Kick'],...Array.from({length:4},(_,i)=>[i*4,'Hat',0,1,.6]),[16,'Kick'],[24,'Kick'],...Array.from({length:4},(_,i)=>[16+i*4,'Hat',0,1,.6])]})],['Busy drums',()=>({ev:BEAT(0,2).concat(Array.from({length:32},(_,i)=>[i,'Hat',0,1,i%2?.3:.5]))})]],['drums','style']),
+ drums:L('Drums lane','The main beat: kick, snare, hats and claps. On the piano, every C plays pad 1, every C sharp pad 2, and so on.','The kick is the low thump, usually on beats 1 and 3. The snare or clap is the crack on beats 2 and 4. Hi-hats tick in between.','Press Edit on the Drums lane and add one extra kick.',[['Kick, then snare, then hats',()=>({ev:[[0,'Kick'],[8,'Kick'],[16,'Kick'],[24,'Kick'],[20,'Snare'],[28,'Snare'],[32,'Kick'],[40,'Kick'],[36,'Snare'],[44,'Snare'],...Array.from({length:8},(_,i)=>[32+i*2,'Hat',0,1,.55])]})]],['percussion','stepseq','pads']),
+ percussion:L('Percussion lane','Extra sounds that decorate the beat: congas, ticks, snaps, risers and your own recorded voice.','Little extra sounds keep a beat interesting. K-pop often adds shouted chants like "Hey!" on beats 2 and 4.','Put the Chant pattern in your chorus.',[['Beat plus chants',()=>({ev:[...BEAT(0,2),[4,'Chant hey'],[12,'Chant hey'],[20,'Chant hey'],[28,'Chant hey']]})]],['drums','voice']),
+ bass:L('Bass lane','The low notes under your chords. On the piano, play it with your left hand.','The bass usually plays the lowest note, called the root, of each chord. It joins the drums and the chords together.','Play the root of each chord on the first beat of each bar.',[['Chords alone',()=>({ev:chordsEv(['Am','F','C','G'],0,8)})],['Chords with bass',()=>({ev:[...chordsEv(['Am','F','C','G'],0,8),[0,'Saw bass',9-12,6],[8,'Saw bass',5-12,6],[16,'Saw bass',0,6],[24,'Saw bass',7-12,6]]})]],['808','chords','key']),
+ melody:L('Melody lane','Chords and tunes. You can choose its sound, and the hook can use a different sound in the same lane.','Chords give the colour and mood; the melody on top is what people sing along to.','Record chords first, then a hook on top with Whistle lead.',[['Chords plus a hook',()=>({ev:[...chordsEv(['Am','F'],0,16,'Bright pluck',.5),...hookEv(0),...hookEv(16,undefined,-2)]})]],['chords','hook','progression']),
+ hook:L('Hook','The short, catchy tune that people remember and sing. It usually lives in the chorus.','Great hooks are short (2 to 4 notes), repeat a rhythm, and often repeat a word too. Repeating something and then changing just the end is a classic trick.','Play a 3-note tune twice, then change the last note the second time.',[['A simple hook, repeated',()=>({ev:[...chordsEv(['Am','F'],0,16,'Bright pluck',.45),...hookEv(0),...hookEv(16),...BEAT(0,2)]})]],['melody','scale','scalelock']),
+ key:L('Key','The home note of your song. Every note and chord is chosen to fit around it.','Changing the key makes everything higher or lower but keeps the same tune. Many pop songs jump up a key for the last chorus to feel exciting.','Change the key from C to E and play your hook again.',[['Hook in C',()=>({ev:hookEv(0)})],['Same hook in E',()=>({ev:hookEv(0,undefined,4)})]],['scale','scalelock','chords']),
+ scale:L('Scale','The set of notes that fit your key. Major sounds bright and happy; minor sounds darker or more emotional.','A scale is like a palette of colours. Pentatonic scales have only 5 notes, so almost anything you play sounds good.','Switch your scale between Major and Minor and play the same keys.',[['Major scale',()=>({ev:[0,2,4,5,7,9,11,12].map((n,i)=>[i*2,'Bright pluck',n,2])})],['Minor scale',()=>({ev:[0,2,3,5,7,8,10,12].map((n,i)=>[i*2,'Bright pluck',n,2])})]],['key','scalelock']),
+ scalelock:L('Scale lock','When it is on, any note that does not fit your key is moved to the nearest one that does. On the computer keyboard, the A to ; keys play only scale notes.','It is like bumpers in bowling: you can play freely and still sound good. You know piano, so you can turn it off whenever you want those extra notes.','Turn Scale lock on and play any black and white keys at random.',[['Random notes',()=>({ev:[1,6,3,10,8,4,11,2].map((n,i)=>[i*2,'Bright pluck',n,2])})],['Same notes, locked to C major',()=>({ev:[0,5,2,11,7,4,11,2].map((n,i)=>[i*2,'Bright pluck',n,2])})]],['scale','key','chords']),
+ chords:L('Chord pads','When it is on, every note you play becomes a full chord from your key: one finger, three notes.','A chord is three or more notes played together. In a key, each note of the scale has its own chord, some major (bright) and some minor (darker).','Turn Chord pads on and play A, F, C, G with one finger each.',[['One note at a time',()=>({ev:[[0,'E-piano',-3,7],[8,'E-piano',-7,7],[16,'E-piano',0,7],[24,'E-piano',-5,7]]})],['Full chords',()=>({ev:chordsEv(['Am','F','C','G'],0,8)})]],['progression','key','scalelock']),
+ progression:L('Chord progression','The order your chords go in, usually 4 chords that repeat.','Many hit songs use the same few progressions. A minor, F, C, G is famous because it feels both sad and hopeful at once.','Record the progression your goal suggests, one chord per bar.',[['A minor, F, C, G',()=>({ev:[...chordsEv(['Am','F','C','G'],0,16,'Bright pluck',.5),...BEAT(0,4)]})]],['chords','bass','hook']),
+ style:L('Style','Picks the kind of beat and sounds that your pattern buttons and new songs use.','Every genre has its own recipe: tempo, drum pattern, bass sound and chord colour. K-pop often mixes several in one song.','Make a new song in each K-pop style and compare the drums.',[['Bubblegum bounce',()=>({bpm:122,ev:[0,4,8,12,16,20,24,28].map(s=>[s,'Kick']).concat([[4,'Clap stack'],[12,'Clap stack'],[20,'Clap stack'],[28,'Clap stack'],[7,'Finger snap'],[15,'Finger snap']],chordsEv(['C','G'],0,16,'Bright pluck',.45))})],['Club bounce',()=>({bpm:140,ev:[0,3,6,8,10,13,16,19,22,24,26,29].map(s=>[s,'Club kick']).concat([[4,'Clap stack'],[12,'Clap stack'],[20,'Clap stack'],[28,'Clap stack']])})]],['presets','tempo']),
+ editor:L('Note editor','Shows the section and lane you picked as a grid. Click a square to add or remove a note. Each row is a sound (drums) or a note of your scale (bass and melody).','Time goes left to right; higher rows are higher notes. This picture of music is called a piano roll.','Add a note on every beat in one row and listen.',[],['stepseq','bars']),
+ stepseq:L('Step grid','Each square is one step. 16 steps make one bar. Click squares to switch hits on and off.','Steps 1, 5, 9 and 13 are the four main beats. Squares in between are the off-beats that make grooves.','Put a kick on steps 1 and 9 and a snare on 5 and 13: the classic backbeat.',[['Building a beat',()=>({ev:[[0,'Kick'],[8,'Kick'],[16,'Kick'],[24,'Kick'],[20,'Snare'],[28,'Snare'],...BEAT(32,1)]})]],['drums','velocity']),
+ pattern:L('Patterns','A pattern is a loop of notes for one group. Each group has 32 pattern slots, and sections choose which one to play.','Reusing patterns is how producers work fast: the same drum loop can play under different chords.','In Studio, copy a pattern, paste it into another slot and change it.',[['One bar looping',()=>({ev:BEAT(0,3)})],['A 2-bar pattern with a fill',()=>({ev:[...BEAT(0,1),...BEAT(16,1).filter(e=>e[0]<28),[28,'Tom high'],[29,'Tom high'],[30,'Tom low'],[31,'Tom low'],[32,'Crash'],...BEAT(32,1)]})]],['bars','sections']),
+ velocity:L('Velocity','How hard a note is hit. On your piano, playing harder makes a louder, stronger note.','Changing velocity makes music feel alive. Hi-hats sound better when some are soft and some are loud.','Play your piano softly, then strongly, and listen.',[['All the same',()=>({ev:Array.from({length:16},(_,i)=>[i,'Hat',0,1,.8])})],['Soft and loud',()=>({ev:Array.from({length:16},(_,i)=>[i,'Hat',0,1,i%4===0?.9:i%2?.35:.6])})]],['stepseq','keyboard']),
+ nudge:L('Nudge','Moves one note a little earlier or later than the grid.','A snare a tiny bit late feels lazy and laid back; a tiny bit early feels pushy and excited.','Nudge a snare later by 20% and listen.',[['On the grid',()=>({ev:BEAT(0,2)})],['Snare a bit late',()=>({ev:BEAT(0,2).map(e=>e[1]==='Snare'?[e[0]+.3,...e.slice(1)]:e)})]],['snap','swing']),
+ notelength:L('Length','How long a note is held, in steps.','Short notes sound bouncy; long notes sound smooth. Changing between them is called articulation.','Make your bass notes 1 step long, then 8 steps long.',[['Short',()=>({ev:[0,2,4,6,8,10,12,14].map(s=>[s,'Saw bass',0,1])})],['Long',()=>({ev:[[0,'Saw bass',0,8],[8,'Saw bass',0,8]]})]],['playmode']),
+ groups:L('Groups','Four sets of 12 sounds: A drums, B percussion, C bass, D melodic. They match the four lanes.','Keeping sounds in groups is how drum machines and samplers stay organised.','Click group D and play the pads to hear the melodic sounds.',[['Adding one group at a time',()=>({ev:[...BEAT(0,4),...[16,20,24,28,32,36,40,44,48,52,56,60].map(x=>[x+2,'Shaker',0,1,.5]),[28,'Clap'],[44,'Clap'],[60,'Clap'],...[32,40,48,56].map((x,i)=>[x,'Sub bass',[-3,-3,-7,-7][i],7,.8]),...chordsEv(['Am','F'],48,8)]})]],['pads']),
+ pads:L('Pads','Each pad plays one sound. Click it or press its key on the computer keyboard. On the piano, the 12 notes C to B play the 12 pads.','Pads come from drum machines, where producers tap out beats with their fingers. That is called finger drumming.','Tap the kick and clap pads to play a beat with two fingers.',[['Each drum pad',()=>({ev:['Kick','Kick hard','Snare','Clap','Rim','Hat','Open hat','Tom low','Tom high','Shaker','Blip','Crash'].map((n,i)=>[i*2,n])})]],['groups','drums','keyboard']),
+ piano:L('On-screen piano','Plays the selected sound at different notes. When Scale lock is on, it shows only the notes of your scale.','Any sound can become an instrument when you play it at different pitches, even your own voice.','Choose the Whistle lead pad, then play a tune on these keys.',[['A tune on the keys',()=>({ev:hookEv(0)})]],['octave','scalelock','keyboard']),
+ keyboard:L('Your piano (MIDI)','Loomer listens to your piano through the USB cable. In the Drums and Percussion lanes, keys play pads. In Bass and Melody, keys play notes.','MIDI is the language keyboards use to send notes to computers. It sends which key, how hard, and when you let go, but no sound.','Play softly and loudly; the sound follows your touch.',[],['velocity','pads','piano']),
+ midi:L('MIDI status','Shows whether a keyboard is connected. Inside the Claude viewer MIDI is blocked, so use the website version.','MIDI messages are tiny: note on, note off and how hard. That is why one cable can carry a whole performance.','Unplug and replug your piano and watch the status change.',[],['keyboard']),
+ octave:L('Octave','Moves the notes you play up or down by 12 notes. Z and X on the computer keyboard do the same.','An octave is the same note, higher or lower. Moving a part up an octave makes it brighter and lighter.','Play your hook one octave higher.',[['Hook, then one octave up',()=>({ev:[...hookEv(0),...hookEv(16,undefined,12)]})]],['piano','key']),
+ views:L('Song Builder and Studio','Song Builder is the simple view for making whole songs. Studio shows everything: 48 pads, a step grid, sampling and effects.','Producers switch between arranging a song and digging into the details of one sound.','When you are ready, open Studio and look at the sound panel.',[],['sections','pads']),
+ songs:L('Songs','Keeps all your songs in this browser. Start new ones, open old ones, or make a copy to try ideas.','Producers save lots of versions. A copy lets you try something bold without losing your best version.','Make a copy of your song before trying a big change.',[],['savefile']),
+ savefile:L('Save file','Saves your whole song, including your recorded sounds, as a file you can open on another computer.','A project file keeps every part separate so you can keep editing. An audio file is the finished mix.','Save your song and open it again with Songs, then Open a project file.',[],['bounce','songs']),
+ bounce:L('Bounce audio','Plays your song once and saves the sound as an audio file to share.','Bouncing mixes all your parts into one sound file, like a finished track you could send to a friend.','Bounce your song and play it for someone in your family.',[['A full mix, like a bounced file',()=>({ev:[...BEAT(0,2),...chordsEv(['Am','F'],0,16),...[0,16].map((x,i)=>[x,'Sub bass',[-3,-7][i],15,.8]),...hookEv(0),...hookEv(16)]})]],['savefile','mixer']),
+ display:L('Screen','Shows what Loomer is doing: tempo, the bar and beat while playing, and tips. The wave line shows the sound coming out.','The wiggly line is a waveform: bigger wiggles mean louder sound.','Watch the wave line while you play loud and soft notes.',[],['velocity']),
+ goals:L('Goals','Short guided projects. Each one walks you through a few steps to make something. You can stop and create freely any time.','Learning music works best by making real things, one small win at a time.','Start Make a hook and finish the first three steps.',[],['hook','sections']),
+ punch:L('Punch-in effects','Hold a button (or keys 5 to =) to change the sound for as long as you hold it. Amount sets how strong it is.','DJs and performers use effects like these to build excitement live, especially right before a drop.','Hold Low-pass for a bar, then let go just as a new section starts.',[['Beat with a filter sweep',()=>({ev:BEAT(0,4),fx:fxRamp(N.lpf.frequency,20000,250)})]],['lowpass','highpass','repeatfx','drop']),
+ lowpass:L('Low-pass','Lets only low sounds through, so the music sounds muffled, as if it were in the next room.','Producers sweep a low-pass filter open to build energy. Opening it up again feels like the music bursting in.','Hold Low-pass, then let go on the first beat of the chorus.',[['Muffled, then open',()=>({ev:[...BEAT(0,4),...chordsEv(['Am','F','C','G'],0,16,'Supersaw',.4)],fx:fxRamp(N.lpf.frequency,20000,300)})]],['highpass','filter','punch']),
+ highpass:L('High-pass','Lets only high sounds through, removing the bass so the music sounds thin and tiny.','Taking the bass away before a drop makes the bass feel huge when it comes back.','Hold High-pass during the last bar before your chorus.',[['Bass disappears, then returns',()=>({ev:[...BEAT(0,4),...[0,8,16,24,32,40,48,56].map(s=>[s,'808 long',0,7])],fx:fxRamp(N.hpf.frequency,20,2500)})]],['lowpass','drop']),
+ repeatfx:L('Repeat','Repeats a tiny slice of the music over and over while held: 1/4, 1/8 or 1/16 of a beat-length slice.','This stutter effect, also called beat repeat, is used in dance breaks to create tension.','Hold Repeat 1/16 at the end of a section.',[['Stutter fill',()=>({ev:[...BEAT(0,1),...Array.from({length:8},(_,i)=>[8+i,'Snare',0,1,.4+i*.07]),...Array.from({length:8},(_,i)=>[8+i,'Chant hey',i,1,.5])]})]],['punch','drop']),
+ crush:L('Crush','Makes the sound crunchy and robotic by using fewer levels to describe each wave, like old video games.','Digital sound is made of numbers. Fewer numbers means a rougher, lo-fi sound.','Hold Crush on your chorus for a bar.',[['Clean, then crushed',()=>({ev:[...BEAT(0,2),...chordsEv(['Am','F'],0,16,'Bright pluck',.5)],fx:(t0,sd)=>{setTimeout(()=>{N.crush.curve=crushCurve(3)},(t0-ctx.currentTime+16*sd)*1000)}})]],['drive','punch']),
+ echo:L('Echo throw','Sends everything into the echo for as long as you hold it, so the last sound keeps repeating as you let go.','An echo throw on the last word before a break leaves the music ringing in the silence.','Hold Echo throw on the last beat before a new section.',[['Clap with echo',()=>({ev:[[0,'Kick'],[4,'Clap stack',0,1,.9,{d:.9}]],fx:()=>{N.dFb.gain.setValueAtTime(.6,ctx.currentTime)}})]],['delay','punch']),
+ chopfx:L('Chop effect','Switches the sound on and off in time with the beat while held, so long notes become rhythmic.','Gating long chords into rhythms is called a trance gate. It turns a pad into a pulse.','Hold Chop over long chords.',[['Long chords, chopped',()=>({ev:chordsEv(['Am','F'],0,16,'Supersaw',.5),fx:(t0,sd,T)=>{const g=N.chop.gain;for(let s=0;s<32;s++){g.setValueAtTime(1,t0+s*sd);g.setValueAtTime(0,t0+s*sd+sd*.5)}}})]],['punch']),
+ sampling:L('Sampling','Records any sound (your voice, clapping, a pot lid) or loads a sound file, and puts it on a pad.','Sampling means turning real-world sounds into instruments. Many K-pop songs use short vocal sounds as part of the beat.','Record yourself saying "Yeah!", then play it on the piano.',[['Built-in chant and voice',()=>({ev:[[0,'Chant hey'],[8,'Chant hey',3],[16,'Vox ah',0,6],[24,'Vox ah',4,6]]})]],['voice','chop','trim']),
+ voice:L('Voice as an instrument','Your recorded voice can be played at any note on the piano, higher or lower.','Playing a sample higher speeds it up, which is why high voices sound like cartoons. Lower sounds slower and deeper.','Record "Hey!", choose Play it on the piano, and play a chord.',[['Chant at different notes',()=>({ev:[0,3,5,7,12,7,5,3].map((n,i)=>[i*2,'Chant hey',n])})]],['sampling','pitch']),
+ resample:L('Resample','Records everything Loomer is playing right now onto a pad, so you can play your music as one sound.','Resampling lets you build up layers or create new sounds from old ones.','Play a beat, resample it, then play it slowly from a low piano key.',[['A loop, then the same loop played higher and lower',()=>{demoLoop();return{bpm:100,ev:[[0,'LOOP',0,16,.9,{full:1}],[16,'LOOP',5,16,.9,{full:1}],[32,'LOOP',-5,16,.9,{full:1}]]}}]],['sampling','chop']),
+ reverse:L('Reverse','Plays the sound backwards.','A reversed cymbal swells up instead of fading out, a classic way to lead into a new section.','Reverse a crash and place it just before your chorus.',[['Crash forwards',()=>({ev:[[0,'Crash',0,16,.8,{full:1}]]})],['Crash backwards into a kick',()=>({ev:[[0,'Reverse crash',0,16,.8,{full:1}],[14,'Kick']]})]],['sampling','drop']),
+ trim:L('Trim','Drag the edges of the waveform to choose which part of the sound plays.','Trimming the quiet start off a sample makes it hit exactly on the beat.','Trim your recorded voice so it starts right on the sound.',[['Whole sound',()=>({ev:[[0,'Pad',0,16,.7,{full:1}]]})],['Only the middle',()=>({ev:[[0,'Pad',0,8,.7,{start:.3,end:.5,full:1}]]})]],['sampling','chop']),
+ chop:L('Chop to pads','Cuts the sound into slices and puts one slice on each pad, either at the hits or into equal pieces.','Chopping lets you rearrange a recording into something new. Producers chop drum loops and vocals all the time.','Record a sentence, chop it at the hits, then play the slices in a new order.',[['Original loop',()=>{demoLoop();return{bpm:100,ev:[[0,'LOOP',0,16,.9,{full:1}]]}}],['Chopped and rearranged',()=>{demoLoop();return{bpm:100,ev:[0,0,2,1,4,4,6,7].map((sl,i)=>[i*2,'LOOP',0,2,.9,SL(sl)])}}]],['sampling','trim','pads']),
+ playmode:L('One-shot, Gate and Keys','One-shot plays the whole sound. Gate plays only while you hold. Keys plays notes while you hold, so it works as an instrument.','Drums are usually one-shot. Pads and leads are better as Gate or Keys, so you control how long they last.','Set a pad to Gate and hold it for different lengths.',[['Held short',()=>({ev:[[0,'Pad',0,2],[4,'Pad',0,2]]})],['Played to the end',()=>({ev:[[0,'Pad',0,16,.8,{full:1}]]})]],['notelength','envelope']),
+ choke:L('Choke','Pads with the same choke number cut each other off: playing one stops the other.','A real open hi-hat stops ringing when the drummer closes it. Choke recreates that.','Put the hat and open hat in choke 1 and play them one after the other.',[['No choke',()=>({ev:[[0,'Open hat',0,8,.8,{full:1}],[2,'Hat']]})],['With choke',()=>({ev:[[0,'Open hat',0,2],[2,'Hat']]})]],['pads']),
+ pitch:L('Pitch','Makes the sound higher or lower, in semitones (one piano key each).','12 semitones is an octave. Tuning drums lower makes them deeper and bigger.','Set a kick to -5 and listen to how much deeper it gets.',[['Kick tuned low, normal, high',()=>({ev:[[0,'Kick',-7],[4,'Kick'],[8,'Kick',7]]})]],['key','octave','voice']),
+ volume:L('Volume','How loud this sound is compared to the others.','Balancing volumes is called mixing. The kick, snare and voice usually come out on top.','Turn the hats down until they sit just under the snare.',[['Hats too loud',()=>({ev:BEAT(0,2).map(e=>e[1]==='Hat'?[e[0],'Hat',0,1,1]:[e[0],e[1],0,1,.45])})],['Balanced',()=>({ev:BEAT(0,2)})]],['mixer','pan']),
+ pan:L('Pan','Places the sound left or right between your speakers or headphones.','Spreading sounds out makes the music feel wide, like a band on a stage.','Pan a shaker a little left and a conga a little right.',[['Left, middle, right',()=>({ev:[[0,'Shaker',0,1,.8,{pan:-1}],[4,'Shaker',0,1,.8,{pan:0}],[8,'Shaker',0,1,.8,{pan:1}]]})]],['volume','mixer']),
+ envelope:L('Attack and Release','Attack is how slowly a sound fades in. Release is how long it rings after you let go.','A slow attack makes soft swelling pads. A fast attack makes punchy plucks.','Give a pad a slow attack and a long release, then play chords.',[['Fast attack, short release',()=>({ev:[[0,'Pad',0,4,.8,{rel:.05}],[8,'Pad',0,4,.8,{rel:.05}]]})],['Slow attack, long release',()=>({ev:[[0,'Pad',0,6,.8,{atk:.4,rel:1}],[8,'Pad',0,6,.8,{atk:.4,rel:1}]]})]],['playmode','filter']),
+ filter:L('Filter and Resonance','Filter cuts the high sounds out of this pad, making it darker. Resonance adds a whistly peak at the cut point.','Filters shape the brightness of a sound. Moving a resonant filter is the sound of classic dance basslines.','Lower the filter on the bass and turn resonance up.',[['Filter closing',()=>({ev:[[0,'Supersaw',0,15,.8,{cut:8000,sweep:300}]]})],['With resonance',()=>({ev:[[0,'Supersaw',0,15,.8,{cut:8000,sweep:300,q:12}]]})]],['lowpass','envelope']),
+ delay:L('Delay','Echoes the sound in time with the beat. Feedback sets how many echoes, Level how loud they are.','Echoes that match the tempo add rhythm and space without making things messy.','Send the clap to the delay a little.',[['Dry clap',()=>({ev:[[0,'Clap stack'],[8,'Clap stack']]})],['Clap with delay',()=>({ev:[[0,'Clap stack',0,1,.85,{d:.7}],[8,'Clap stack',0,1,.85,{d:.7}]]})]],['reverb','echo']),
+ reverb:L('Reverb','Makes the sound feel like it is in a room or a big hall.','Reverb is all the reflections from walls. A little sounds natural; a lot sounds dreamy.','Add reverb to the snare and the whistle lead.',[['Dry snare',()=>({ev:[[0,'Snare'],[8,'Snare']]})],['Snare in a big hall',()=>({ev:[[0,'Snare',0,1,.85,{r:.9}],[8,'Snare',0,1,.85,{r:.9}]]})]],['delay']),
+ mixer:L('Mixer','Sets the volume of each lane or group, and mutes them.','Muting parts is a fast way to make new sections: take the drums out for a breakdown, then bring them back.','Mute the drums for one section to make a breakdown.',[['All parts, then no drums',()=>({ev:[...BEAT(0,1),...chordsEv(['Am'],0),...chordsEv(['F'],16),...hookEv(16)]})]],['mute','volume']),
+ mute:L('Mute','Silences this lane without deleting it.','Arrangement is often about what you take away, not what you add.','Mute the bass in the intro and unmute it in the verse.',[['Everything on',()=>({ev:[...BEAT(0,2),...chordsEv(['Am','F'],0,16),...hookEv(0),...hookEv(16)]})],['Drums muted in bar 2',()=>({ev:[...BEAT(0,1),...chordsEv(['Am','F'],0,16),...hookEv(0),...hookEv(16),[32,'Crash'],...BEAT(32,1)]})]],['mixer']),
+ drive:L('Drive','Adds warm distortion to the whole mix, making it louder and grittier.','Distortion adds extra harmonics, which makes sounds feel more powerful.','Turn Drive up on a dark 808 song.',[['Clean, then driven',()=>({ev:[...[0,8,16,24].map(s=>[s,'808 long',0,7]),...BEAT(0,2)],fx:(t0,sd)=>{setTimeout(()=>{N.drive.curve=driveCurve(.9)},(t0-ctx.currentTime+16*sd)*1000)}})]],['compressor','crush']),
+ compressor:L('Glue compressor','Evens out loud and quiet moments so the whole song sounds tighter and punchier.','Compression is used on almost every pop song to make it sound polished.','Try it at 30% and at 80% and listen to the drums.',[['Uneven hits',()=>({ev:BEAT(0,2).map((e,i)=>[e[0],e[1],0,1,[1,.35,.8,.3,.6][i%5]])})],['Evened out, like a compressor does',()=>({ev:BEAT(0,2).map(e=>[e[0],e[1],0,1,.75])})]],['drive','volume']),
+ '808':L('808 bass','A deep, booming bass sound named after a famous old drum machine. It is both a drum and a bass.','In trap and dark K-pop, the 808 plays long low notes that follow the chords and shake the room.','Play long low notes on the Bass lane with the 808 sound.',[['808 line',()=>({bpm:140,ev:[[0,'808 long',0,6],[6,'808 long',0,2],[8,'808 long',3,6],[16,'808 long',-2,8],[24,'808 long',-4,8],[0,'Kick hard'],[16,'Kick hard'],[8,'Clap stack'],[24,'Clap stack'],...Array.from({length:16},(_,i)=>[i*2,'Hat',0,1,.4])]})]],['bass','drop']),
+ drop:L('Drop and build-up','A build-up raises tension (risers, faster snares, filters). The drop is when the full beat and bass crash back in.','K-pop dance breaks use this a lot: the music holds its breath, then explodes so everyone can dance.','Add a Drop section after a chorus and put a riser at the end of the chorus.',[['Build-up then drop',()=>({bpm:128,ev:[[0,'Riser',0,16,.8,{full:1}],...[0,4,8,12,14].map(s=>[s,'Snare',0,1,.5]),...Array.from({length:8},(_,i)=>[16+i*2,'Snare',0,1,.4+i*.05]),...Array.from({length:8},(_,i)=>[24+i,'Snare',0,1,.6+i*.04]),[32,'Crash',0,16,.8,{full:1}],...[32,36,40,44].map(s=>[s,'Club kick']),[32,'808 long',0,14],[36,'Chant hey'],[44,'Chant hey'],...chordsEv(['Am'],32,16,'Supersaw',.45)]})]],['punch','highpass','808','sections']),
+};
+const LSEL=[['#play','play'],['#rec','record'],['#bpm','tempo'],['#tap','tempo'],['#swing','swing'],['#metro','metronome'],['#quant','snap'],['#mode','song'],['#view','views'],['#kbd','keyboard'],['#pname','songs'],['#songs','songs'],['#savep','savefile'],['#bounce','bounce'],['#midist','midi'],['#lcd','display'],['#goalb','goals'],['#goal','goals'],
+ ['#bstyle','style'],['#bnew','style'],['#bkey','key'],['#bscale','scale'],['#block','scalelock'],['#bchord','chords'],['.sec','sections'],['#addsec','sections'],['#bsname','sections'],['#bslen','bars'],['#bdup','repeat'],['#bdiff','repeat'],['#bleft','arrange'],['#bright','arrange'],['#bdel','arrange'],['#bundo','undo'],['#undo','undo'],['#redo','undo'],
+ ['.presets button[data-mu]','mute'],['.presets button','presets'],['.lane[data-g="0"]','drums'],['.lane[data-g="1"]','percussion'],['.lane[data-g="2"]','bass'],['.lane[data-g="3"]','melody'],['#bed','editor'],
+ ['#grid','stepseq'],['#ghead','stepseq'],['#pats','pattern'],['#plen','bars'],['#pages','bars'],['#dbl','bars'],['#copy','pattern'],['#paste','pattern'],['#clr','pattern'],['#evdel','stepseq'],
+ ['.groups','groups'],['.pad','pads'],['#piano','piano'],['#octd','octave'],['#octu','octave'],['#octv','octave'],
+ ['#punch button[data-id="lpf"]','lowpass'],['#punch button[data-id="hpf"]','highpass'],['#punch button[data-id="r4"]','repeatfx'],['#punch button[data-id="r8"]','repeatfx'],['#punch button[data-id="r16"]','repeatfx'],['#punch button[data-id="crush"]','crush'],['#punch button[data-id="echo"]','echo'],['#punch button[data-id="chop"]','chopfx'],['#fader','punch'],['.fader','punch'],['#punch','punch'],
+ ['#name','sampling'],['#src','sampling'],['#audition','pads'],['#wave','trim'],['#trimr','trim'],['#loadf','sampling'],['#micb','sampling'],['#autorec','sampling'],['#resb','resample'],['#revb','reverse'],['#chopm','chop'],['#chopb','chop'],['#pmode','playmode'],['#choke','choke'],
+ ['#scenes','sections'],['#scsave','sections'],['#songadd','song'],['#songclr','song'],['#song','song'],['#mix','mixer'],['#dtime','delay'],['#midim','midi'],['#sndnote','sampling']];
+const LSL={p_pitch:'pitch',p_fine:'pitch',p_vol:'volume',p_pan:'pan',p_atk:'envelope',p_rel:'envelope',p_cut:'filter',p_res:'filter',p_dly:'delay',p_rvb:'reverb',f_dFb:'delay',f_dLvl:'delay',f_rSize:'reverb',f_rLvl:'reverb',f_drive:'drive',f_comp:'compressor',f_master:'volume',ev_v:'velocity',ev_n:'pitch',ev_l:'notelength',ev_o:'nudge'};
+function topicFor(el){const sl=el.closest('.sl');if(sl){const i=sl.querySelector('input');if(i&&LSL[i.id])return LSL[i.id]}let best=null,bt=null;for(const [sel,t] of LSEL){const c=el.closest(sel);if(c&&(!best||best.contains(c)&&best!==c)){best=c;bt=t}}return bt}
+let learnHist=[];
+function showLearn(id,push=true){const p=$('learnp');p.classList.remove('hide');
+  if(id==='index'){p.innerHTML=`<div class="top"><span>Learn</span><button data-l="close">Close</button></div><h3>Everything you can learn</h3><p>Pick a topic, or turn on Learn and click anything in Loomer.</p><input id="lsearch" type="text" placeholder="Search, for example chord or drop" aria-label="Search topics"><div id="lidx"></div>`;
+    const fill=q=>{$('lidx').innerHTML=Object.entries(LEARN).filter(([k,v])=>!q||(v.t+' '+v.what+' '+v.idea).toLowerCase().includes(q)).sort((a,b)=>a[1].t.localeCompare(b[1].t)).map(([k,v])=>`<button data-l="${k}">${esc(v.t)}</button>`).join('')};fill('');$('lsearch').oninput=e=>fill(e.target.value.toLowerCase().trim());return}
+  const T=LEARN[id];if(!T)return;if(push&&learnHist[learnHist.length-1]!==id)learnHist.push(id);
+  p.innerHTML=`<div class="top"><span>Learn${learnHist.length>1?` · <button data-l="back">Back</button>`:''}</span><span class="row2"><button data-l="index">All topics</button><button data-l="close">Close</button></span></div><h3>${esc(T.t)}</h3>
+   <h4>What it does in Loomer</h4><p>${esc(T.what)}</p><h4>The music idea</h4><p>${esc(T.idea)}</p>
+   ${T.demos.length?`<h4>Hear it</h4><div class="row2">${T.demos.map(([l],i)=>`<button class="hear" data-d="${i}">▶ ${esc(l)}</button>`).join('')}<button data-l="stop">Stop</button></div>`:''}
+   <h4>Try this</h4><p>${esc(T.try)}</p>${T.rel.length?`<h4>Related</h4><div class="row2">${T.rel.filter(r=>LEARN[r]).map(r=>`<button data-l="${r}">${esc(LEARN[r].t)}</button>`).join('')}</div>`:''}`;
+  p.dataset.topic=id;p.scrollTop=0}
+$('learnp').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const l=b.dataset.l,d=b.dataset.d;
+  if(d!=null){const T=LEARN[$('learnp').dataset.topic];const spec=T.demos[+d][1]();const sec=playDemo(spec);lcd('Example',`${T.demos[+d][0]}, ${sec.toFixed(1)} s`);return}
+  if(l==='close'){$('learnp').classList.add('hide');stopDemo();learnHist=[];return}if(l==='stop'){stopDemo();return}
+  if(l==='back'){learnHist.pop();showLearn(learnHist[learnHist.length-1]||'index',false);return}
+  if(l)showLearn(l)});
+function setLearning(on){document.body.classList.toggle('learning',on);$('learnb').classList.toggle('on',on);$('lbanner').classList.toggle('hide',!on);if(on){showLearn('index');lcd('Learn mode','Click anything to learn about it')}}
+$('learnb').onclick=()=>setLearning(!document.body.classList.contains('learning'));
+const learnBlock=e=>{if(!document.body.classList.contains('learning'))return;const t=e.target;if(!(t instanceof Element)||t.closest('#learnp')||t.closest('#learnb')||t.closest('#lbanner'))return;
+  e.preventDefault();e.stopPropagation();if(e.type==='pointerdown'){const tp=topicFor(t);if(tp)showLearn(tp);else showLearn('index')}};
+['pointerdown','pointerup','click','mousedown','contextmenu','dragstart','dblclick'].forEach(ev=>addEventListener(ev,learnBlock,true));
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('learnp').classList.contains('hide')){$('learnp').classList.add('hide');stopDemo()}},true);
+
 /* ---------- boot ---------- */
 buildGrid();renderAll();
-(async()=>{if(await DB.open()){const l=await plist();
+(async()=>{if(await DB.open()){GOAL=(await DB.get('kv','goal'))||null;if(!GOAL)GOAL={id:null,open:true,done:{}};const l=await plist();
     if(!l.length){const old=await DB.get('kv','project');if(old){try{S=fixState(JSON.parse(old));await loadUserSamples()}catch(e){}}S.name=S.name||'My first song';await persistNow();renderAll()}
     else{const cur=await DB.get('kv','current');if(!(cur&&await openProject(cur)))await openProject(l.sort((a,b)=>b.t-a.t)[0].id);lcd('Welcome back',S.name)}}
   else $('savest').textContent='Storage is off: use Save file'})();
 if(location.protocol==='https:'&&!inViewer()&&'serviceWorker' in navigator&&!location.hostname.endsWith('claude.ai')&&!location.hostname.endsWith('claudeusercontent.com'))navigator.serviceWorker.register('sw.js').catch(()=>{});
-window.__loomer={get S(){return S},SEQ,B,samples,play,stop,padDown,padUp,trigger,plist,chop,createSong};
+window.__loomer={LEARN,playDemo,get GOAL(){return GOAL},showLearn,get S(){return S},SEQ,B,samples,play,stop,padDown,padUp,trigger,plist,chop,createSong};
 }
 </script>
 </body>
