@@ -198,6 +198,40 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 input,textarea,select{-webkit-user-select:text;user-select:text}
 img,svg,canvas,button{-webkit-user-drag:none}
 button{touch-action:manipulation}
+
+#goal.coach{position:sticky;top:0;z-index:12;box-shadow:0 8px 24px rgba(0,0,0,.35);max-height:62vh;overflow:auto}
+#goal .gstepn{font-size:13px;font-weight:600;color:#5b63a8;text-transform:uppercase;letter-spacing:.4px}
+.gdots{display:flex;gap:6px}.gdots i{width:14px;height:14px;border-radius:50%;background:#e3e6f5;display:block}.gdots i.d{background:#2433b8}.gdots i.c{background:#ff5b4a;box-shadow:0 0 0 3px #ffd2cc}
+.guses{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:2px 0 8px;font-size:14px;color:#5b63a8}
+#goal .chip{background:#fff6d6;border:1px solid #f1d98a;color:#151a40;border-radius:20px;padding:3px 10px;font-size:14px}
+.gacts{margin:0 0 10px;padding-left:24px;display:grid;gap:6px;font-size:16px}
+.gacts li{padding:4px 8px;border-radius:8px;color:#8a90b8}.gacts li.cur{color:#151a40;background:#fff1ee;font-weight:500}.gacts li.done{color:#2f9e6a;text-decoration:line-through}.gacts li.done::marker{content:'✓ '}
+#goal .why{padding:1px 8px;font-size:13px;border-radius:12px;margin-left:4px}
+#goal .skip{background:none;border:0;text-decoration:underline;color:#5b63a8;font-size:14px}
+.gsmall{font-size:14px;color:#5b63a8}
+.grecap{background:#e9fbf2;border:2px solid #7fd8ac;border-radius:12px;padding:10px 14px;margin-bottom:8px}.grecap p{font-size:17px}
+.glow{outline:4px solid #ffd66e!important;outline-offset:3px;border-radius:10px;animation:glowp 1.2s ease-in-out infinite;position:relative;z-index:5;scroll-margin-top:240px}
+@keyframes glowp{50%{outline-color:#ff5b4a;box-shadow:0 0 0 10px rgba(255,214,110,.35)}}
+#deck{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:min(1100px,100%);background:#151a40;color:#fff;border-radius:22px 22px 0 0;padding:14px 18px 18px;z-index:30;box-shadow:0 -12px 40px rgba(0,0,0,.5)}
+#deck.hide{display:none}
+body.decking #app{padding-bottom:380px}body.decking #goal{display:none!important}
+.dtop{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.dtop h3{margin:0;font-size:24px}.dtop p{margin:4px 0;font-size:17px}
+#dbig{min-width:150px;text-align:right;font-weight:800;color:#ffd66e}#dbig.cnt{font-size:64px;line-height:1}#dbig.bar{font-size:22px}
+.dhelp{margin:4px 0 10px;color:#c9d0ff;font-size:15px}
+.dkeys{display:grid;grid-template-columns:repeat(8,1fr);gap:8px;touch-action:none}
+.dk{height:130px;background:#fff;color:#151a40;border-radius:0 0 14px 14px;border:0;display:flex;align-items:flex-end;justify-content:center;padding-bottom:12px;font-size:20px;touch-action:none;box-shadow:0 5px 0 #aab1df}
+.dk.tgt{background:#ffd66e;box-shadow:0 5px 0 #d9a92f,0 0 0 4px #ffd66e;animation:glowp 1s infinite}.dk.hit{background:#ff5b4a;color:#fff;transform:translateY(3px)}
+.dbars{display:flex;gap:8px;margin:10px 0;flex-wrap:wrap}.dbars span{padding:4px 12px;border-radius:14px;background:#2a3170;font-size:14px}.dbars span.ok{background:#2f9e6a}
+#deck .btns button{font-size:17px;padding:10px 16px}#deck button.go{background:#ff5b4a;border-color:#ff5b4a;color:#fff}
+#howdlg{position:fixed;inset:0;background:rgba(5,10,40,.7);display:flex;align-items:center;justify-content:center;z-index:27;padding:16px}#howdlg.hide{display:none}
+.howp{width:min(900px,100%)!important}
+.howtabs{margin:12px 0 8px}
+.hmap{display:grid;grid-template-columns:repeat(6,1fr);grid-template-areas:"top top top lcd lcd help" "coach coach coach coach coach coach" "style style style style save save" "strip strip strip strip strip strip" "secbar secbar secbar secbar studio studio" "lanes lanes lanes lanes pads pads";gap:6px;margin:8px 0}
+.hmap button{min-height:46px;border-radius:10px;font-weight:600;background:#2a3aa8}.hmap button.on{background:#ffd66e;color:#151a40}
+.ha-top{grid-area:top}.ha-lcd{grid-area:lcd}.ha-help{grid-area:help}.ha-coach{grid-area:coach;background:#fff!important;color:#151a40}.ha-style{grid-area:style}.ha-save{grid-area:save}.ha-strip{grid-area:strip;background:linear-gradient(90deg,#9fd6ff,#ffd66e,#ff9a7a,#ffd66e,#c5b8ff)!important;color:#151a40}.ha-secbar{grid-area:secbar}.ha-studio{grid-area:studio}.ha-lanes{grid-area:lanes;min-height:110px!important}.ha-pads{grid-area:pads;min-height:110px!important}
+.hinfo{background:#151a40;border-radius:12px;padding:12px 14px;min-height:90px}.hinfo h4{margin:0 0 4px;font-size:18px}.hinfo p{margin:0 0 8px}
+.hcyc{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0}.hcyc button{display:flex;gap:6px;align-items:center;font-weight:600}.hcyc button i{font-style:normal;background:#ffd66e;color:#151a40;border-radius:50%;width:24px;height:24px;display:grid;place-items:center}.hcyc button.on{background:#ffd66e;color:#151a40}
+.arr{color:#c9d0ff;font-weight:700}.arr.back{color:#ffd66e}.hfin{border-top:1px solid rgba(255,255,255,.2);padding-top:10px}
 </style>
 </head>
 <body>
@@ -208,6 +242,7 @@ button{touch-action:manipulation}
   <div class="seg" id="view" aria-label="View"><button data-v="b">Song Builder</button><button data-v="s">Studio</button></div>
   <button id="goalb">Goals</button>
   <button id="learnb" title="Turn on, then click anything to learn what it does">Learn</button>
+  <button id="howb" title="See how the parts of Loomer fit together">How it works</button>
   <button id="introb" title="Watch a short video that shows how to use Loomer">▶ Intro</button>
   <button id="phoneb" title="Use an iPhone to record sounds, hum tunes and read Learn">Phone</button>
   <div class="tr">
@@ -356,6 +391,11 @@ button{touch-action:manipulation}
 <div id="vdlg" class="hide" role="dialog" aria-modal="true" aria-label="Intro video"><div class="dlgp vbox">
   <video id="vid" controls playsinline preload="none" poster="video/intro.jpg"></video>
   <div class="btns" style="margin-top:10px;justify-content:space-between"><span class="small" id="vnote">How to make your first hook, about 4 minutes.</span><button id="vclose" class="on">Close</button></div>
+</div></div>
+<div id="deck" class="hide" role="dialog" aria-label="Recording"></div>
+<div id="howdlg" class="hide" role="dialog" aria-modal="true" aria-labelledby="howt"><div class="dlgp howp">
+  <div class="gh" style="display:flex;justify-content:space-between;align-items:center"><h3 id="howt" style="margin:0">How Loomer works</h3><button id="howclose" class="on">Close</button></div>
+  <div id="howbody"></div>
 </div></div>
 <aside id="learnp" class="hide" aria-live="polite"></aside>
 <input type="file" id="fin" accept="audio/*" class="hide">
@@ -592,17 +632,17 @@ const SEQ={playing:false,step:0,next:0,songIdx:0,sceneStep:0,timer:null,rLen:0,r
 const stepDur=()=>60/S.bpm/4;
 function sceneLen(i){const sc=S.scenes[i];if(!sc)return 16;let m=16;sc.forEach((pi,g)=>{const p=S.groups[g].patterns[pi];m=Math.max(m,p.len)});return m}
 function applyScene(i){const sc=S.scenes[i];if(!sc)return;sc.forEach((pi,g)=>S.groups[g].pat=pi);S.scene=i}
-function play(from=0){ensureAudio();if(SEQ.playing)return;SEQ.playing=true;SEQ.step=0;SEQ.sceneStep=0;SEQ.songIdx=0;SEQ.q=[];SEQ.cur=null;
+function play(from=0){ensureAudio();if(SEQ.playing)return;SEQ.playing=true;SEQ.halt=false;SEQ.step=0;SEQ.sceneStep=0;SEQ.songIdx=0;SEQ.q=[];SEQ.cur=null;
   if(S.mode==='song'){if(!S.song.length){S.mode='pat';lcd('Song is empty','Add sections to the song first')}else{SEQ.songIdx=Math.max(0,Math.min(from,S.song.length-1));applyScene(S.song[SEQ.songIdx]);renderAll()}}
   let pre=0;const t0=ctx.currentTime+.06;if(S.recOn&&!SEQ.noCount){const bd=60/S.bpm;for(let i=0;i<4;i++)click(t0+i*bd,i===0);pre=4*bd;lcd('Count-in','Recording starts after 4 clicks')}
   SEQ.next=t0+pre;SEQ.timer=setInterval(tick,25);tick();$('play').classList.add('on')}
-function stop(){if(!SEQ.playing)return;SEQ.playing=false;clearInterval(SEQ.timer);SEQ.q=[];SEQ.cur=null;SEQ.stopAt=null;
+function stop(){if(!SEQ.playing)return;SEQ.playing=false;SEQ.halt=false;SEQ.onDone=null;SEQ.stopAt=null;clearInterval(SEQ.timer);SEQ.q=[];SEQ.cur=null;SEQ.stopAt=null;
   for(const v of voices.slice())if(v.seq)release(v,ctx.currentTime);
   $('play').classList.remove('on');document.querySelectorAll('.c.ph').forEach(c=>c.classList.remove('ph'));renderSong();lcdIdle()}
-function tick(){const ahead=ctx.currentTime+.12;while(SEQ.playing&&SEQ.next<ahead){playStep(SEQ.next);SEQ.next+=stepDur()}}
+function tick(){const ahead=ctx.currentTime+.12;while(SEQ.playing&&!SEQ.halt&&SEQ.next<ahead){playStep(SEQ.next);SEQ.next+=stepDur()}}
 function playStep(t){
   const st=SEQ.step,sd=stepDur();
-  if(SEQ.stopAt!=null&&st>=SEQ.stopAt){const cb=SEQ.onDone;SEQ.playing=false;setTimeout(()=>{stop();cb&&cb()},Math.max(0,(t-ctx.currentTime)*1000));return}
+  if(SEQ.stopAt!=null&&st>=SEQ.stopAt){const cb=SEQ.onDone;SEQ.onDone=null;SEQ.stopAt=null;SEQ.halt=true;setTimeout(()=>{stop();cb&&cb()},Math.max(0,(t-ctx.currentTime)*1000));return}
   const tt=t+(st%2?S.swing/100*sd*.66:0);
   let sceneChanged=false,L=st;
   if(S.mode==='song'&&S.song.length){
@@ -1147,60 +1187,210 @@ const onGoalSong=()=>GOAL&&GOAL.songId&&GOAL.songId===curId;
 function chordName(d){const r=degSemi(d),q=degSemi(d+2)-r;return NOTES[((r%12)+12)%12]+(scl().length!==7?'':q===3?'m':'')}
 function progNames(){const st=STYLES[S.style];return st?st.prog.map(chordName):['Am','F','C','G']}
 function bassNames(){const st=STYLES[S.style];return st?st.prog.map(d=>NOTES[((degSemi(d)%12)+12)%12]):['A','F','C','G']}
-function prep(g,kind){ensureAudio();if(SEQ.playing)stop();const i=chorusPos();if(i>=0)selectSection(i);selectLane(g);
-  if(kind==='hook'){S.sel.p=HOOK;S.lock=true;renderPads();renderSound();renderPiano();renderBuilder()}
-  S.recOn=true;renderTop();lcd('Ready to record',`Press Play or Space, wait for 4 clicks, then play`)}
 function goalBounced(){if(GOAL){GOAL.bounced=true;goalTick()}}
-const GOALS={hook:{name:'Make a hook',sub:'Build the catchy chorus of a K-pop style song, played on your piano. About 15 minutes.',steps:[
-  {id:'connect',t:'Connect your piano',txt:()=>'Plug the piano\'s USB cable into the computer and switch the piano on. If Chrome asks to use MIDI devices, click Allow. Then play any key.',
-    extra:()=>`<p id="gmidi">${lastMidi?`Heard a note: it works!`:esc($('midist').textContent)}</p>`,check:()=>GOAL.midi,acts:[['Skip: I\'ll use the computer keyboard','skip']]},
-  {id:'beat',t:'Pick your beat',txt:()=>'Choose the feel of your song. Each one starts a new song with drums already playing, so you can add your own parts on top.',
-    check:()=>onGoalSong(),acts:[['Bubblegum bounce','style:kbubble','go'],['Dark 808','style:kdark','go'],['Club bounce','style:kclub','go']]},
-  {id:'chords',t:'Play 4 chords in the chorus',txt:()=>`Press Get ready, then Play. After 4 clicks, play one chord per bar and hold it down. This beat is in ${NOTES[S.key]} ${S.scale.toLowerCase()}: try ${progNames().join(', ')}.`,
-    tip:'Scale lock is on, so a wrong note slides to the nearest note that fits. Not happy? Press Undo and try again.',
-    check:()=>onGoalSong()&&(chorusPat(3)?.ev.filter(e=>e.p!==HOOK).length||0)>=6,acts:[['Get ready','prep:3:chords','go'],['Show me','show:chords']]},
-  {id:'bass',t:'Add a bass line',txt:()=>`Press Get ready, then Play. Play the lowest note of each chord at the start of each bar: ${bassNames().join(', ')}. Use the left side of the piano.`,
-    tip:'Bass and chords that start together make the song feel solid.',
-    check:()=>onGoalSong()&&(chorusPat(2)?.ev.length||0)>=4,acts:[['Get ready','prep:2:bass','go'],['Show me','show:bass']]},
-  {id:'hook',t:'Play the hook',txt:()=>'The hook is the short tune everyone remembers. Press Get ready, then Play, and play a tune on the right side of the piano with the Whistle lead sound.',
-    tip:'Use only 3 or 4 notes and repeat the same rhythm twice. Short and repeated is catchy.',
-    check:()=>onGoalSong()&&(chorusPat(3)?.ev.filter(e=>e.p===HOOK).length||0)>=4,acts:[['Get ready','prep:3:hook','go'],['Show me','show:hook']]},
-  {id:'voice',t:'Add your voice',txt:()=>'Record yourself shouting "Hey!" or clapping. It goes on pad V of the Percussion lane. Then press Put it on the beat. You can also play your voice on the piano like an instrument.',
-    tip:'Recording starts when you make a sound and stops after 2 seconds of quiet.',
-    check:()=>onGoalSong()&&(chorusPat(1)?.ev.some(e=>e.p===11)||false),acts:[['Record my voice','voice:rec','go'],['Use the built-in chant','voice:builtin'],['Put it on the beat','voice:beat'],['Play it on the piano','voice:keys']]},
-  {id:'listen',t:'Hear your song and save it',txt:()=>'Play the whole song from the start. When you like it, save it as audio to share with your family.',
-    check:()=>!!GOAL.bounced,acts:[['Play from the start','listen:play','go'],['Save as audio','listen:save']]}]},
+/* part helpers: which notes belong to a goal part */
+const PART={chords:{g:3,lane:'Melody',f:e=>e.p!==HOOK,pad:()=>S.lane[3]},bass:{g:2,lane:'Bass',f:()=>true,pad:()=>S.lane[2]},hook:{g:3,lane:'Melody',f:e=>e.p===HOOK,pad:()=>HOOK}};
+function partBars(kind){const P=PART[kind],pat=chorusPat(P.g);if(!pat)return[];const n=pat.len/16,b=Array(n).fill(0);for(const e of pat.ev)if(P.f(e))b[Math.floor(e.s/16)]++;return b}
+const barsWith=kind=>partBars(kind).filter(x=>x>0).length;
+const chorusBars=()=>{const p=chorusPat(3);return p?p.len/16:4};
+const progFor=b=>{const st=STYLES[S.style]||STYLES.hiphop;return st.prog[b%st.prog.length]};
+const gflag=k=>!!(GOAL&&GOAL.f&&GOAL.f[k]);
+function setFlag(k){if(!GOAL)return;GOAL.f=GOAL.f||{};if(!GOAL.f[k]){GOAL.f[k]=true;saveGoal();goalTick();renderGoal()}}
+const secSel=()=>{const i=chorusPos();return i>=0?`#strip .sec[data-i="${i}"]`:'#strip'};
+const laneSel=g=>`#lanes .lane[data-g="${g}"] .lh`;
+
+const RECAP={connect:'Your piano is connected. Every key you play on it now reaches Loomer.',
+  beat:'You picked a style. Loomer made a song with sections (Intro, Verse, Chorus, Outro) in the Song strip and put drums in each one.',
+  chords:'You recorded chords into the Chorus, on the Melody lane. Both Chorus blocks share the same pattern, so the second chorus has your chords too.',
+  bass:'You added a bass line on the Bass lane. It plays the lowest note of each chord, which makes the chorus feel solid.',
+  hook:'You played the hook, the catchy tune of the chorus. It sits on the Melody lane with the Whistle lead sound, on top of your chords.',
+  voice:'You turned your own voice into an instrument. It plays on the Percussion lane in the Chorus.',
+  listen:'You heard your whole song from Intro to Outro and saved it as an audio file.'};
+
+const recStep=(kind,title,nm,howTxt)=>({id:kind,t:title,
+  uses:[['Song strip: Chorus',()=>secSel()],[`${PART[kind].lane} lane`,()=>laneSel(PART[kind].g)],['Record my '+nm,()=>'#goal button[data-ga="deck:'+kind+'"]'],['Big piano','#goal button[data-ga="deck:'+kind+'"]']],
+  acts:()=>[
+    {txt:'Tap the orange <b>Chorus</b> block in the Song strip. That is the part of the song you are working on.',glow:secSel(),done:()=>B.sel===chorusPos(),why:'sections'},
+    {txt:`Tap the <b>${PART[kind].lane}</b> lane. ${kind==='bass'?'Bass notes':kind==='hook'?'The hook':'Chords'} go there.`,glow:laneSel(PART[kind].g),done:()=>B.sel===chorusPos()&&B.lane===PART[kind].g,why:kind==='bass'?'bass':'melody'},
+    {txt:`Press <b>Record my ${nm}</b>. You get 4 clicks, then ${howTxt()}`,glow:'#goal button[data-ga="deck:'+kind+'"]',done:()=>gflag('rec_'+kind)||GOAL.done[kind],why:'record'},
+    {txt:'Listen back, then press <b>Keep it</b>, or <b>Try again</b> to have another go.',done:()=>GOAL.done[kind]}],
+  btns:[['● Record my '+nm,'deck:'+kind,'go'],['▶ Show me','demo:'+kind]],
+  check:()=>onGoalSong()&&(kind==='hook'?(chorusPat(3)?.ev.filter(e=>e.p===HOOK).length||0)>=4:barsWith(kind)>=Math.min(3,chorusBars()))&&(gflag('keep_'+kind)||(!DECK.on&&!SEQ.playing&&!S.recOn))});
+
+const GOALS={hook:{name:'Make a hook',sub:'Build the catchy chorus of a K-pop style song, played on your piano or the screen keys. About 15 minutes.',steps:[
+  {id:'connect',t:'Connect your piano',uses:[['Piano USB cable'],['MIDI status (top right)','#midist']],
+    acts:()=>[{txt:'Plug the Casio\'s USB cable into the Chromebook and switch the piano on.',glow:'#midist',done:()=>GOAL.midi},
+      {txt:'If Chrome asks to use MIDI devices, tap <b>Allow</b>. Then play any key on the piano.',done:()=>GOAL.midi,why:'midi'}],
+    extra:()=>`<p id="gmidi" class="gsmall">${lastMidi?'Heard a note: it works!':esc($('midist').textContent)}</p>`,
+    btns:[['I\'ll use the screen keys instead','skip']],check:()=>GOAL.midi},
+  {id:'beat',t:'Pick your beat',uses:[['Beat buttons below'],['Play button','#play'],['Song strip','#strip']],
+    acts:()=>[{txt:'Pick a beat below. It starts a new song called <b>My first hook</b> with drums already in it.',done:()=>onGoalSong(),why:'style'},
+      {txt:'Press <b>Play ▶</b> at the top left to hear it. Watch the Song strip: the block that is playing lights up. Press Play again to stop.',glow:'#play',done:()=>gflag('heard'),why:'play'}],
+    btns:[['Bubblegum bounce','style:kbubble','go'],['Dark 808','style:kdark','go'],['Club bounce','style:kclub','go']],check:()=>onGoalSong()&&gflag('heard')},
+  recStep('chords','Play 4 chords in the chorus','chords',()=>`play one chord per bar: <b>${progNames().join(', ')}</b>. On the big piano one key plays a whole chord. On the Casio, play all three notes together and hold them.`),
+  recStep('bass','Add a bass line','bass',()=>`play one low note per bar: <b>${bassNames().join(', ')}</b>. These are the lowest notes of your chords.`),
+  recStep('hook','Play the hook','hook',()=>'play a short tune. Follow the glowing keys, or make up your own. Use 3 or 4 notes and repeat the same rhythm.'),
+  {id:'voice',t:'Add your voice',uses:[['Microphone'],['Percussion lane',()=>laneSel(1)],['Pad V on the Percussion lane']],
+    acts:()=>[{txt:'Press <b>Record my voice</b>, then shout "Hey!" or clap near the computer. Recording stops by itself after 2 seconds of quiet. No mic? Press <b>Use the built-in chant</b>.',glow:'#goal button[data-ga="voice:rec"]',done:()=>gflag('voice'),why:'voice'},
+      {txt:'Press <b>Put it on the beat</b>. Your voice goes into the Percussion lane of the Chorus, on beats 2 and 4.',glow:'#goal button[data-ga="voice:beat"]',done:()=>GOAL.done.voice,why:'percussion'},
+      {txt:'Optional: press <b>Play it on the piano</b> to play your voice at different notes on the Melody lane.',done:()=>GOAL.done.voice}],
+    btns:[['● Record my voice','voice:rec','go'],['Use the built-in chant','voice:builtin'],['Put it on the beat','voice:beat'],['Play it on the piano','voice:keys']],
+    check:()=>onGoalSong()&&(chorusPat(1)?.ev.some(e=>e.p===11)||false)},
+  {id:'listen',t:'Hear your song and save it',uses:[['Song strip','#strip'],['Play button','#play'],['Bounce audio','#bounce']],
+    acts:()=>[{txt:'Press <b>Play from the start</b>. Watch the Song strip light up from Intro to Outro. Press Play ▶ at the top to stop.',glow:'#goal button[data-ga="listen:play"]',done:()=>gflag('listened'),why:'song'},
+      {txt:'Press <b>Save as audio</b> here, or <b>Bounce audio</b> at the top. Loomer plays the song once and saves it as a file you can share.',glow:'#bounce',done:()=>GOAL.bounced,why:'bounce'}],
+    btns:[['▶ Play from the start','listen:play','go'],['Save as audio','listen:save']],check:()=>!!GOAL.bounced}]},
   dance:{name:'Make a dance break',sub:'Build-up, drop and a beat switch. Coming in the next update.',soon:true},
   comeback:{name:'Make a comeback',sub:'Invent your own group and make a full song with a key change. Coming soon.',soon:true}};
-function goalTick(){if(!GOAL||!GOAL.id)return;const g=GOALS[GOAL.id];let ch=false;for(const st of g.steps)if(!GOAL.done[st.id]&&st.check()){GOAL.done[st.id]=true;ch=true;lcd('Step done!',st.t)}if(ch){saveGoal();renderGoal()}}
-function renderGoal(){const el=$('goal');if(!GOAL||!GOAL.open||S.view!=='b'){el.classList.add('hide');$('goalb').classList.toggle('on',false);return}el.classList.remove('hide');$('goalb').classList.add('on');
-  if(!GOAL.id){el.innerHTML=`<div class="gh"><h3>Pick a goal</h3><button data-ga="close">Hide</button></div><p>Pick something to make. Each goal is a few short steps, and you can always go off and create freely.</p><div class="gcards">${Object.entries(GOALS).map(([k,g])=>`<div class="gcard ${g.soon?'soon':''}"><b>${g.name}</b><p>${g.sub}</p>${g.soon?'':`<button class="go" data-ga="start:${k}">Start</button>`}</div>`).join('')}</div>`;return}
-  const G=GOALS[GOAL.id],n=G.steps.filter(x=>GOAL.done[x.id]).length,cur=G.steps.find(x=>!GOAL.done[x.id]);
-  el.innerHTML=`<div class="gh"><div><h3>${G.name}</h3><span>${n} of ${G.steps.length} steps done</span></div><div class="gbar"><i style="width:${n/G.steps.length*100}%"></i></div><div class="btns"><button data-ga="pick">Other goals</button><button data-ga="close">Hide</button></div></div>`+
-   (cur?'':`<p style="font-size:18px"><b>You made your first hook!</b> Keep adding to your song, try the Learn button to discover more, or pick another goal.</p>`)+
-   `<div class="gsteps">${G.steps.map((st,i)=>{const d=GOAL.done[st.id],isCur=st===cur;return`<div class="gstep ${d?'done':''}"><span class="gnum">${d?'✓':i+1}</span><div><b>${st.t}</b>${isCur?`<p>${esc(st.txt())}</p>${st.extra?st.extra():''}${st.tip?`<p class="tip">${esc(st.tip)}</p>`:''}<div class="btns">${st.acts.map(([l,a,c])=>`<button data-ga="${a}" class="${c||''}">${esc(l)}</button>`).join('')}<button data-ga="done:${st.id}">Mark done</button></div>`:''}</div></div>`}).join('')}</div>`}
+
+function goalTick(){if(!GOAL||!GOAL.id)return;const g=GOALS[GOAL.id];let ch=false;for(const st of g.steps)if(!GOAL.done[st.id]&&st.check()){GOAL.done[st.id]=true;GOAL.recap=st.id;ch=true;lcd('Step done!',st.t)}if(ch){saveGoal();renderGoal()}}
+let glowEl=null,glowSel=null;
+function glow(sel,scroll=true){if(sel===glowSel&&glowEl&&document.contains(glowEl))return;if(glowEl)glowEl.classList.remove('glow');glowEl=null;glowSel=sel;if(!sel)return;const el=document.querySelector(sel);if(!el)return;glowEl=el;el.classList.add('glow');if(scroll){const r=el.getBoundingClientRect(),top=($('goal').getBoundingClientRect().bottom||0)+8;if(r.top<top||r.bottom>innerHeight-8)el.scrollIntoView({block:'center',behavior:'smooth'})}}
+function glowFor(sel,ms=4000){const el=document.querySelector(sel);if(!el)return;el.scrollIntoView({block:'center',behavior:'smooth'});el.classList.add('glow','glowx');setTimeout(()=>el.classList.remove('glowx',...(el===glowEl?[]:['glow'])),ms)}
+function curStep(){if(!GOAL||!GOAL.id)return null;return GOALS[GOAL.id].steps.find(x=>!GOAL.done[x.id])||null}
+function curActs(st){const a=st.acts();const i=a.findIndex(x=>!x.done());return{a,i:i<0?a.length-1:i}}
+let coachKey='';
+function renderGoal(){const el=$('goal');coachKey='';if(!GOAL||!GOAL.open||S.view!=='b'){el.classList.add('hide');$('goalb').classList.toggle('on',false);glow(null);return}el.classList.remove('hide');$('goalb').classList.add('on');
+  if(!GOAL.id){glow(null);el.className='';el.innerHTML=`<div class="gh"><h3>Pick a goal</h3><div class="btns"><button data-ga="how">How Loomer works</button><button data-ga="close">Hide</button></div></div><p>Pick something to make. Each goal is a few short steps, and you can always go off and create freely.</p><div class="gcards">${Object.entries(GOALS).map(([k,g])=>`<div class="gcard ${g.soon?'soon':''}"><b>${g.name}</b><p>${g.sub}</p>${g.soon?'':`<button class="go" data-ga="start:${k}">Start</button>`}</div>`).join('')}</div>`;return}
+  const G=GOALS[GOAL.id],N=G.steps.length,n=G.steps.filter(x=>GOAL.done[x.id]).length,st=curStep(),si=st?G.steps.indexOf(st):N;
+  const dots=G.steps.map((x,i)=>`<i class="${GOAL.done[x.id]?'d':i===si?'c':''}" title="${esc(x.t)}"></i>`).join('');
+  const recap=GOAL.recap&&RECAP[GOAL.recap]?`<div class="grecap"><b>What you just did</b><p>${esc(RECAP[GOAL.recap])}</p><button data-ga="recapok" class="go">${st?'Next step →':'OK'}</button></div>`:'';
+  let body='';
+  if(GOAL.list){body=`<div class="gsteps">${G.steps.map((x,i)=>`<div class="gstep ${GOAL.done[x.id]?'done':''}"><span class="gnum">${GOAL.done[x.id]?'✓':i+1}</span><div><b>${esc(x.t)}</b></div></div>`).join('')}</div>`}
+  else if(!st){body=`<p style="font-size:18px"><b>You made your first hook!</b> Keep adding to your song: try the presets on each lane, add a Bridge, or press Learn and click anything to find out more.</p>`}
+  else if(!recap){const {a,i}=curActs(st);
+    body=`<div class="guses"><span>You'll use:</span>${st.uses.map(([l,s])=>s?`<button class="chip" data-glow="${esc(typeof s==='function'?s():s)}">${esc(l)}</button>`:`<span class="chip">${esc(l)}</span>`).join('')}</div>
+     <ol class="gacts">${a.map((x,j)=>`<li class="${x.done()?'done':j===i?'cur':''}">${x.txt}${x.why?` <button class="why" data-why="${x.why}">Why?</button>`:''}</li>`).join('')}</ol>${st.extra?st.extra():''}
+     <div class="btns">${st.btns.map(([l,ac,c])=>`<button data-ga="${ac}" class="${c||''}">${esc(l)}</button>`).join('')}${st.id!=='connect'?`<button class="skip" data-ga="done:${st.id}">Skip this step</button>`:''}</div>`}
+  el.className='coach';
+  el.innerHTML=`<div class="gh"><div><span class="gstepn">${st?`Step ${si+1} of ${N}`:'Goal complete'}</span><h3>${st?esc(st.t):esc(G.name)}</h3></div><div class="gdots">${dots}</div><div class="btns"><button data-ga="how">How Loomer works</button><button data-ga="list">${GOAL.list?'Back to my step':'All steps'}</button><button data-ga="pick">Other goals</button><button data-ga="close">Hide</button></div></div>${recap}${body}`;
+  coachKey=coachSig();
+  if(st&&!recap&&!GOAL.list){const {a,i}=curActs(st);glow(a[i]&&a[i].glow||null)}else glow(null)}
+function coachSig(){const st=curStep();if(!st)return'none';const {a,i}=curActs(st);return st.id+':'+i+':'+a.map(x=>x.done()?1:0).join('')+':'+!!GOAL.recap+':'+(lastMidi?1:0)}
+setInterval(()=>{if(!GOAL||!GOAL.id||!GOAL.open||S.view!=='b')return;
+  const st=curStep();if(st&&st.id==='beat'&&onGoalSong()&&SEQ.playing)setFlag('heard');
+  if(st&&st.id==='listen'&&SEQ.playing&&S.mode==='song')setFlag('listened');
+  if(!DECK.on&&coachKey&&coachSig()!==coachKey)renderGoal()},400);
+
 function goalAct(a){const [k,v,w]=a.split(':');
   if(k==='close'){GOAL.open=false;saveGoal();renderGoal();return}
+  if(k==='how'){openHow();return}
+  if(k==='list'){GOAL.list=!GOAL.list;renderGoal();return}
+  if(k==='recapok'){GOAL.recap=null;saveGoal();renderGoal();scrollTo({top:0,behavior:'smooth'});return}
   if(k==='pick'){GOAL.id=null;saveGoal();renderGoal();return}
-  if(k==='start'){GOAL={id:v,open:true,done:{},midi:GOAL.midi,songId:null};saveGoal();renderGoal();return}
-  if(k==='skip'){GOAL.done.connect=true;saveGoal();renderGoal();return}
-  if(k==='done'){GOAL.done[v]=true;saveGoal();renderGoal();return}
-  if(k==='style'){createSong('My first hook',v,true).then(()=>{GOAL.songId=curId;saveGoal();goalTick();renderGoal();lcd('Your beat is ready','Press Play to hear it')});return}
-  if(!onGoalSong()&&k!=='voice'&&k!=='listen'){lcd('Open your goal song first','Use Songs, or pick a beat again');return}
-  if(k==='prep')prep(+v,w);
-  if(k==='show'){commit();const st=STYLES[S.style]||STYLES.hiphop;
-    if(v==='chords'){const p=chorusPat(3);const keep=p.ev.filter(e=>e.p===HOOK);gen(3,'Chords',p,st);p.ev.push(...keep)}
-    if(v==='bass')gen(2,'Root',chorusPat(2),st);
-    if(v==='hook'){const p=chorusPat(3),tmp={len:p.len,ev:[]},was=S.lane[3];S.lane[3]=HOOK;gen(3,'Tune',tmp,st);S.lane[3]=was;p.ev=p.ev.filter(e=>e.p!==HOOK).concat(tmp.ev)}
-    renderBuilder();save();lcd('Here is an example','Press Play to hear it, or Undo to remove it')}
-  if(k==='voice'){if(v==='rec'){S.sel.g=1;S.sel.p=11;renderPads();micToggle()}
-    if(v==='builtin'){Object.assign(S.pads[1][11],{sid:'b49',name:'Chant hey',start:0,end:1,rev:false});ensureAudio();trigger(1,11,ctx.currentTime);renderPads();save()}
-    if(v==='beat'){const p=chorusPat(1);if(!p)return;commit();gen(1,'Chant',p,STYLES[S.style]||STYLES.hiphop);renderBuilder();save();lcd('Your voice is on the beat','Press Play to hear it')}
+  if(k==='start'){GOAL={id:v,open:true,done:{},f:{},midi:GOAL.midi,songId:null};saveGoal();renderGoal();return}
+  if(k==='skip'){GOAL.done.connect=true;GOAL.recap=null;saveGoal();renderGoal();lcd('No problem','Use the big screen keys');return}
+  if(k==='done'){GOAL.done[v]=true;GOAL.recap=null;saveGoal();renderGoal();return}
+  if(k==='style'){createSong('My first hook',v,true).then(()=>{GOAL.songId=curId;GOAL.f={};saveGoal();goalTick();renderGoal();lcd('Your beat is ready','Press Play to hear it')});return}
+  if(!onGoalSong()&&k!=='listen'){lcd('Open your goal song first','Use Songs, or pick a beat again');return}
+  if(k==='deck'){openDeck(v,'ready');return}
+  if(k==='demo'){openDeck(v,'ready');deckDemo();return}
+  if(k==='voice'){if(v==='rec'){S.sel.g=1;S.sel.p=11;renderPads();micToggle();const w=setInterval(()=>{if(mic.state==='idle'){clearInterval(w);if(S.pads[1][11].sid&&S.pads[1][11].sid[0]!=='b')setFlag('voice')}},500)}
+    if(v==='builtin'){Object.assign(S.pads[1][11],{sid:'b49',name:'Chant hey',start:0,end:1,rev:false});ensureAudio();trigger(1,11,ctx.currentTime);renderPads();save();setFlag('voice')}
+    if(v==='beat'){const p=chorusPat(1);if(!p)return;if(!gflag('voice'))setFlag('voice');commit();gen(1,'Chant',p,STYLES[S.style]||STYLES.hiphop);const i=chorusPos();if(i>=0)selectSection(i);selectLane(1);renderBuilder();save();glowFor(laneSel(1));lcd('Your voice is on the beat','Press Play to hear it')}
     if(v==='keys'){const src=S.pads[1][11];Object.assign(S.pads[3][8],{sid:src.sid,name:src.name.slice(0,18)+' keys',start:src.start,end:src.end,mode:'key',rev:false});selectLane(3);S.sel.p=8;renderPads();renderSound();save();lcd('Your voice is on the keys','Play the piano to hear it at different notes')}}
-  if(k==='listen'){if(v==='play'){if(SEQ.playing)stop();S.recOn=false;B.sel=0;S.mode='song';renderBuilder();startPlay()}if(v==='save')bounce()}
+  if(k==='listen'){if(v==='play'){if(SEQ.playing)stop();S.recOn=false;B.sel=0;S.mode='song';renderBuilder();renderTop();startPlay();glowFor('#strip',3000)}if(v==='save')bounce()}
   goalTick();renderGoal()}
-$('goal').addEventListener('click',e=>{const b=e.target.closest('button[data-ga]');if(b)goalAct(b.dataset.ga)});
+$('goal').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.ga)goalAct(b.dataset.ga);else if(b.dataset.glow)glowFor(b.dataset.glow,3000);else if(b.dataset.why)showLearn(b.dataset.why)});
 $('goalb').onclick=()=>{if(!GOAL)GOAL={id:null,open:true,done:{}};GOAL.open=!(GOAL.open&&S.view==='b');if(S.view!=='b'){S.view='b';renderAll()}saveGoal();renderGoal()};
+
+/* ---------- recording deck: big keys, count-in, auto stop ---------- */
+const DECK={on:false,kind:null,state:'ready',T0:0,snap:null,raf:0,guide:[],held:new Map()};
+const deckSemi=(kind,d)=>kind==='hook'?degSemi(d)+12:wrap(degSemi(d));
+function keyForSemi(n){let best=0,bd=99;for(let d=0;d<8;d++){const s=degSemi(d)+12,diff=Math.abs(s-n),m=((s-n)%12+12)%12;const sc=m===0?diff/100:diff+1;if(sc<bd){bd=sc;best=d}}return best}
+function deckSetup(kind){const i=chorusPos();if(i<0)return false;const P=PART[kind];if(B.sel!==i)selectSection(i);if(B.lane!==P.g||S.sel.g!==P.g)selectLane(P.g);S.sel.p=P.pad();S.lock=true;renderPads();renderSound();renderPiano();renderBuilder();return true}
+function openDeck(kind,state){ensureAudio();if(SEQ.playing)stop();stopDemo();if(!deckSetup(kind)){lcd('No Chorus','Add a Chorus section first');return}
+  DECK.on=true;DECK.kind=kind;DECK.state=state||'ready';const st=STYLES[S.style]||STYLES.hiphop,pat=chorusPat(PART[kind].g);
+  const tmp={len:pat.len,ev:[]};if(kind==='hook'){const was=S.lane[3];S.lane[3]=HOOK;gen(3,'Tune',tmp,st);S.lane[3]=was}DECK.guide=tmp.ev;
+  $('deck').classList.remove('hide');document.body.classList.add('decking');glow(null);renderDeck();cancelAnimationFrame(DECK.raf);DECK.raf=requestAnimationFrame(deckLoop)}
+function closeDeck(){if(SEQ.playing)stop();S.recOn=false;renderTop();if(DECK.state==='demo'||DECK.state==='demodone'){restoreSnap()}DECK.on=false;$('deck').classList.add('hide');document.body.classList.remove('decking');cancelAnimationFrame(DECK.raf);renderBuilder();goalTick();renderGoal()}
+function takeSnap(){const pat=chorusPat(PART[DECK.kind].g);DECK.snap=JSON.parse(JSON.stringify(pat.ev))}
+function restoreSnap(){const pat=chorusPat(PART[DECK.kind].g);if(DECK.snap){pat.ev=DECK.snap;DECK.snap=null;save();renderBuilder()}}
+function playOnce(rec,done){const P=PART[DECK.kind];deckSetup(DECK.kind);S.recOn=rec;S.mode='pat';const si=secIdx();if(si!=null)applyScene(si);renderTop();
+  const pat=chorusPat(P.g);play();DECK.T0=SEQ.next;SEQ.stopAt=pat.len;SEQ.onDone=()=>{S.recOn=false;renderTop();done&&done()}}
+function deckRecord(){const P=PART[DECK.kind],pat=chorusPat(P.g);commit();takeSnap();pat.ev=pat.ev.filter(e=>!P.f(e));renderBuilder();save();DECK.state='rec';renderDeck();
+  playOnce(true,()=>{if(!DECK.on)return;setFlag('rec_'+DECK.kind);DECK.state='listen';renderDeck();setTimeout(()=>playOnce(false,()=>{if(DECK.on){DECK.state='review';renderDeck()}}),300)})}
+function deckDemo(){const P=PART[DECK.kind],pat=chorusPat(P.g),st=STYLES[S.style]||STYLES.hiphop;takeSnap();
+  if(DECK.kind==='chords'){const keep=pat.ev.filter(e=>e.p===HOOK);gen(3,'Chords',pat,st);pat.ev.push(...keep)}
+  if(DECK.kind==='bass')gen(2,'Root',pat,st);
+  if(DECK.kind==='hook'){pat.ev=pat.ev.filter(e=>e.p!==HOOK).concat(DECK.guide.map(e=>({...e})))}
+  renderBuilder();DECK.state='demo';renderDeck();playOnce(false,()=>{if(DECK.on){DECK.state='demodone';renderDeck()}})}
+function deckAct(a){
+  if(a==='rec')deckRecord();
+  if(a==='again'){if(SEQ.playing)stop();restoreSnap();deckRecord()}
+  if(a==='keep'){if(SEQ.playing)stop();DECK.snap=null;setFlag('keep_'+DECK.kind);save();DECK.state='ready';closeDeck()}
+  if(a==='listen'){DECK.state='listen';renderDeck();playOnce(false,()=>{if(DECK.on){DECK.state='review';renderDeck()}})}
+  if(a==='demo'){if(SEQ.playing)stop();deckDemo()}
+  if(a==='useex'){DECK.snap=null;setFlag('rec_'+DECK.kind);setFlag('keep_'+DECK.kind);save();DECK.state='ready';closeDeck()}
+  if(a==='mine'){restoreSnap();DECK.state='ready';renderDeck()}
+  if(a==='stop'){if(SEQ.playing)stop();if(DECK.state==='rec'){setFlag('rec_'+DECK.kind);DECK.state='review'}else if(DECK.state==='demo')DECK.state='demodone';else if(DECK.state==='listen')DECK.state='review';renderDeck()}
+  if(a==='close')closeDeck()}
+const DECKTXT={chords:'Record your chords',bass:'Record your bass line',hook:'Record your hook'};
+function renderDeck(){const k=DECK.kind,s=DECK.state,nb=chorusBars();
+  const keys=Array.from({length:8},(_,d)=>{const lab=k==='chords'?chordName(d):NOTES[((degSemi(d)%12)+12)%12];return`<button class="dk" data-d="${d}"><b>${lab}</b></button>`}).join('');
+  const help={chords:`One key plays a whole chord. Play <b>${progNames().join(' → ')}</b>, one per bar, and hold each one.`,bass:`Play one low note per bar: <b>${bassNames().join(' → ')}</b>.`,hook:'Follow the glowing keys, or make up your own short tune.'}[k];
+  const btn={ready:[['● Start recording','rec','go'],['▶ Show me','demo'],['Close','close']],rec:[['■ Stop','stop']],listen:[['■ Stop','stop']],review:[['✓ Keep it','keep','go'],['↺ Try again','again'],['▶ Listen again','listen']],
+    demo:[['■ Stop','stop']],demodone:[['✓ Use this example','useex','go'],['I\'ll play it myself','mine'],['▶ Hear it again','demo']]}[s];
+  const title={ready:DECKTXT[k],rec:'Recording…',listen:'Listen to what you played',review:'How did it sound?',demo:'Example: watch the keys',demodone:'That was an example'}[s];
+  const bars=partBars(k).map((x,i)=>`<span class="${x?'ok':''}">Bar ${i+1} ${x?'✓':''}</span>`).join('');
+  $('deck').innerHTML=`<div class="dtop"><div><h3>${title}</h3><p id="dmsg">${s==='ready'?`The Chorus is ${nb} bars long. Press Start, wait for 4 clicks, then play. It stops by itself.`:s==='review'?'Keep it if you like it. Try again clears it and records once more.':s==='demodone'?'Use this example, or play it yourself. The example is only kept if you choose it.':s==='listen'?'This is what you recorded, with the beat.':s==='demo'?'Listen and watch the glowing keys.':'Get ready…'}</p></div><div id="dbig"></div></div>
+   <p class="dhelp">${help}</p><div class="dkeys">${keys}</div><div class="dbars">${bars}</div><div class="btns">${btn.map(([l,a,c])=>`<button data-da="${a}" class="${c||''}">${l}</button>`).join('')}</div>`}
+function deckPos(){if(!SEQ.playing)return null;const now=ctx.currentTime;if(now<DECK.T0)return{count:Math.ceil((DECK.T0-now)/(60/S.bpm))};let e=SEQ.cur;for(const x of SEQ.q)if(x.t<=now)e=x;return e?{L:e.L}:null}
+function deckLoop(){if(!DECK.on)return;DECK.raf=requestAnimationFrame(deckLoop);const k=DECK.kind,pos=deckPos(),big=$('dbig'),msg=$('dmsg');if(!big)return;
+  let tgt=[];
+  if(pos&&pos.count){big.textContent=pos.count;big.className='cnt';if(msg&&DECK.state==='rec')msg.innerHTML='Get ready…'}
+  else if(pos&&pos.L!=null){const L=pos.L,bar=Math.floor(L/16);big.className='bar';big.textContent=`Bar ${bar+1} of ${chorusBars()}`;
+    if(k==='hook'){const ev=DECK.guide.filter(e=>L>=e.s-1&&L<e.s+Math.max(1,e.l));tgt=ev.map(e=>keyForSemi(e.n));if(msg&&DECK.state==='rec')msg.innerHTML=tgt.length?'Play the glowing key now':'Wait…'}
+    else{const d=progFor(bar)%7;tgt=[d];if(msg&&DECK.state==='rec')msg.innerHTML=`Play <b>${k==='chords'?chordName(d):NOTES[((degSemi(d)%12)+12)%12]}</b> now`}}
+  else{big.textContent='';big.className=''}
+  document.querySelectorAll('#deck .dk').forEach(b=>b.classList.toggle('tgt',tgt.includes(+b.dataset.d)));
+  if(DECK.state==='rec'){const bars=partBars(k);document.querySelectorAll('#deck .dbars span').forEach((s,i)=>{const ok=bars[i]>0;if(s.classList.contains('ok')!==ok){s.classList.toggle('ok',ok);s.textContent=`Bar ${i+1} ${ok?'✓':''}`;drawThumbs()}})}}
+$('deck').addEventListener('click',e=>{const b=e.target.closest('button[data-da]');if(b)deckAct(b.dataset.da)});
+$('deck').addEventListener('pointerdown',e=>{const b=e.target.closest('.dk');if(!b)return;e.preventDefault();b.setPointerCapture(e.pointerId);const d=+b.dataset.d,semi=deckSemi(DECK.kind,d),key='dk'+e.pointerId;
+  const c=S.chords;S.chords=DECK.kind==='chords';noteDown(semi,key,.9);S.chords=c;b.classList.add('hit');DECK.held.set(key,{b,semi})});
+['pointerup','pointercancel'].forEach(t=>$('deck').addEventListener(t,e=>{const key='dk'+e.pointerId,h=DECK.held.get(key);if(!h)return;DECK.held.delete(key);noteUp(key,h.semi);h.b.classList.remove('hit')}));
+
+/* ---------- How Loomer works ---------- */
+const HOWMAP=[
+  {id:'top',a:'top',t:'Top bar',sel:'#play',learn:'play',txt:'Play and Record, the speed (BPM), Swing and the Click. Play starts the music; Record saves what you play while the music runs.'},
+  {id:'lcd',a:'lcd',t:'Display',sel:'#lcd',learn:'display',txt:'Shows what Loomer is doing: the bar and beat while playing, the name of a pad you touch, and short tips.'},
+  {id:'help',a:'help',t:'Goals, Learn, Intro, Phone',sel:'#learnb',learn:'goals',txt:'Goals walks you through a project. Learn explains anything you click. Intro plays the video. Phone connects your iPhone.'},
+  {id:'coach',a:'coach',t:'Coach',sel:'#goal',learn:'goals',txt:'The step you are on in your goal, with numbered actions. The glowing outline shows what to press next.'},
+  {id:'style',a:'style',t:'Style and key',sel:'#bstyle',learn:'style',txt:'The style sets the beat, speed and sounds. Key and Scale choose which notes fit. Scale lock moves wrong notes to ones that fit.'},
+  {id:'strip',a:'strip',t:'Song strip',sel:'#strip',learn:'sections',txt:'Your song from left to right, as coloured blocks: Intro, Verse, Chorus and more. Tap a block to work on it. The + buttons add sections.'},
+  {id:'secbar',a:'secbar',t:'Section tools',sel:'#secbar',learn:'repeat',txt:'Changes the block you picked: its length, moving it, repeating it, or making a copy that you can change.'},
+  {id:'lanes',a:'lanes',t:'Lanes',sel:'#lanes',learn:'drums',txt:'Four layers of the section: Drums, Percussion, Bass and Melody. Tap a lane to play and record into it. Preset buttons fill a lane for you.'},
+  {id:'pads',a:'pads',t:'Pads and piano',sel:'#padsec',learn:'pads',txt:'Play the sounds of the lane you picked. Drums and percussion use pads; bass and melody use the piano keys. Your Casio does the same.'},
+  {id:'studio',a:'studio',t:'Studio view',sel:'#view',learn:'views',txt:'The detailed view: every pad, the step grid, sound editing, sampling, chopping and the mixer. Switch with the Song Builder / Studio buttons.'},
+  {id:'save',a:'save',t:'Songs and saving',sel:'#songs',learn:'songs',txt:'Songs opens your other songs. Save file makes a backup. Bounce audio saves your song as a sound file to share.'}];
+const HOWCYCLE=[
+  {n:1,t:'Pick a section',sel:'#strip',txt:'Tap a block in the Song strip, like the Chorus. Everything you do next changes that block.'},
+  {n:2,t:'Pick a lane',sel:'#lanes',txt:'Tap Drums, Percussion, Bass or Melody. The pads and piano now play that lane\'s sound.'},
+  {n:3,t:'Make the part',sel:'#rec',txt:'Press Record and play on the piano or pads, or tap a preset button on the lane to fill it quickly.'},
+  {n:4,t:'Listen',sel:'#play',txt:'Press Play. In Song Builder it plays from the block you picked, so you hear your part with the others.'},
+  {n:5,t:'Change it',sel:'#secbar',txt:'Not right? Undo, record again, or press Make this one different to change one copy. Then go back to 1 for the next lane or section.'},
+  {n:6,t:'Arrange',sel:'#addsec',txt:'Add sections with the + buttons, move them left or right, and repeat them to build the full song.'},
+  {n:7,t:'Share',sel:'#bounce',txt:'Bounce audio saves your song as a sound file. Save file keeps a backup of the whole project.'}];
+function openHow(tab){$('howdlg').classList.remove('hide');renderHow(tab||'map',null)}
+function renderHow(tab,pick){const d=$('howbody');
+  const tabs=`<div class="seg howtabs"><button data-ht="map" class="${tab==='map'?'on':''}">The screen</button><button data-ht="cycle" class="${tab==='cycle'?'on':''}">Making a song</button></div>`;
+  if(tab==='map'){const it=HOWMAP.find(x=>x.id===pick);
+    d.innerHTML=tabs+`<p>Tap a part of the screen to see what it is for.</p><div class="hmap">${HOWMAP.map(x=>`<button data-hm="${x.id}" class="ha-${x.a} ${pick===x.id?'on':''}">${esc(x.t)}</button>`).join('')}</div>
+     <div class="hinfo">${it?`<h4>${esc(it.t)}</h4><p>${esc(it.txt)}</p><div class="btns"><button class="on" data-hw="${esc(it.sel)}">Show me where</button><button data-hl="${it.learn}">Learn more</button></div>`:'<p class="small">Nothing picked yet.</p>'}</div>`}
+  else{const it=HOWCYCLE.find(x=>x.n===pick);
+    d.innerHTML=tabs+`<p>Songs are made by going round this loop again and again, one lane and one section at a time. Then you arrange and share.</p>
+     <div class="hcyc">${HOWCYCLE.slice(0,5).map(x=>`<button data-hc="${x.n}" class="${pick===x.n?'on':''}"><i>${x.n}</i>${esc(x.t)}</button>`).join('<span class="arr">→</span>')}<span class="arr back">↺ back to 1</span></div>
+     <div class="hcyc hfin"><span class="arr">When the parts are ready:</span>${HOWCYCLE.slice(5).map(x=>`<button data-hc="${x.n}" class="${pick===x.n?'on':''}"><i>${x.n}</i>${esc(x.t)}</button>`).join('<span class="arr">→</span>')}</div>
+     <div class="hinfo">${it?`<h4>${it.n}. ${esc(it.t)}</h4><p>${esc(it.txt)}</p><div class="btns"><button class="on" data-hw="${esc(it.sel)}">Show me where</button></div>`:'<p class="small">Tap a step to see where it happens.</p>'}</div>`}
+  d.dataset.tab=tab}
+$('howdlg').addEventListener('click',e=>{if(e.target.id==='howdlg'){$('howdlg').classList.add('hide');return}const b=e.target.closest('button');if(!b)return;const tab=$('howbody').dataset.tab;
+  if(b.dataset.ht)renderHow(b.dataset.ht,null);if(b.dataset.hm)renderHow('map',b.dataset.hm);if(b.dataset.hc)renderHow('cycle',+b.dataset.hc);
+  if(b.dataset.hl){$('howdlg').classList.add('hide');showLearn(b.dataset.hl)}
+  if(b.dataset.hw){$('howdlg').classList.add('hide');const sel=b.dataset.hw;const builderOnly=['#strip','#secbar','#lanes','#bstyle','#addsec','#goal'];if(builderOnly.includes(sel)&&S.view!=='b'){S.view='b';renderAll()}
+    if(sel==='#goal'&&(!GOAL||!GOAL.open)){if(!GOAL)GOAL={id:null,open:true,done:{}};GOAL.open=true;renderGoal()}setTimeout(()=>glowFor(sel,4500),60)}
+  if(b.id==='howclose')$('howdlg').classList.add('hide')});
+$('howb').onclick=()=>openHow();
+
 
 /* ---------- learn: examples ---------- */
 const sidByName={};BANK.forEach((b,i)=>sidByName[b[0]]=sidByName[b[0]]||'b'+i);
@@ -1316,7 +1506,7 @@ const LSL={p_pitch:'pitch',p_fine:'pitch',p_vol:'volume',p_pan:'pan',p_atk:'enve
 function topicFor(el){const sl=el.closest('.sl');if(sl){const i=sl.querySelector('input');if(i&&LSL[i.id])return LSL[i.id]}let best=null,bt=null;for(const [sel,t] of LSEL){const c=el.closest(sel);if(c&&(!best||best.contains(c)&&best!==c)){best=c;bt=t}}return bt}
 let learnHist=[];
 function showLearn(id,push=true){const p=$('learnp');p.classList.remove('hide');
-  if(id==='index'){p.innerHTML=`<div class="top"><span>Learn</span><button data-l="close">Close</button></div><h3>Everything you can learn</h3><p>Pick a topic, or turn on Learn and click anything in Loomer.</p><p><button data-l="__intro">▶ Watch the intro video</button></p><input id="lsearch" type="text" placeholder="Search, for example chord or drop" aria-label="Search topics"><div id="lidx"></div>`;
+  if(id==='index'){p.innerHTML=`<div class="top"><span>Learn</span><button data-l="close">Close</button></div><h3>Everything you can learn</h3><p>Pick a topic, or turn on Learn and click anything in Loomer.</p><p><button data-l="__intro">▶ Watch the intro video</button> <button data-l="__how">How Loomer works</button></p><input id="lsearch" type="text" placeholder="Search, for example chord or drop" aria-label="Search topics"><div id="lidx"></div>`;
     const fill=q=>{$('lidx').innerHTML=Object.entries(LEARN).filter(([k,v])=>!q||(v.t+' '+v.what+' '+v.idea).toLowerCase().includes(q)).sort((a,b)=>a[1].t.localeCompare(b[1].t)).map(([k,v])=>`<button data-l="${k}">${esc(v.t)}</button>`).join('')};fill('');$('lsearch').oninput=e=>fill(e.target.value.toLowerCase().trim());return}
   const T=LEARN[id];if(!T)return;if(push&&learnHist[learnHist.length-1]!==id)learnHist.push(id);
   p.innerHTML=`<div class="top"><span>Learn${learnHist.length>1?` · <button data-l="back">Back</button>`:''}</span><span class="row2"><button data-l="index">All topics</button><button data-l="close">Close</button></span></div><h3>${esc(T.t)}</h3>
@@ -1326,12 +1516,12 @@ function showLearn(id,push=true){const p=$('learnp');p.classList.remove('hide');
   p.dataset.topic=id;p.scrollTop=0}
 $('learnp').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const l=b.dataset.l,d=b.dataset.d;
   if(d!=null){const T=LEARN[$('learnp').dataset.topic];const spec=T.demos[+d][1]();const sec=playDemo(spec);lcd('Example',`${T.demos[+d][0]}, ${sec.toFixed(1)} s`);return}
-  if(l==='__intro'){openIntro();return}if(l==='close'){$('learnp').classList.add('hide');stopDemo();learnHist=[];return}if(l==='stop'){stopDemo();return}
+  if(l==='__intro'){openIntro();return}if(l==='__how'){openHow();return}if(l==='close'){$('learnp').classList.add('hide');stopDemo();learnHist=[];return}if(l==='stop'){stopDemo();return}
   if(l==='back'){learnHist.pop();showLearn(learnHist[learnHist.length-1]||'index',false);return}
   if(l)showLearn(l)});
 function setLearning(on){document.body.classList.toggle('learning',on);$('learnb').classList.toggle('on',on);$('lbanner').classList.toggle('hide',!on);if(on){if(!phLearnOn())showLearn('index');lcd('Learn mode',phLearnOn()?'Click anything: it shows on your phone':'Click anything to learn about it')}}
 $('learnb').onclick=()=>setLearning(!document.body.classList.contains('learning'));
-const learnBlock=e=>{if(!document.body.classList.contains('learning'))return;const t=e.target;if(!(t instanceof Element)||t.closest('#learnp')||t.closest('#learnb')||t.closest('#lbanner')||t.closest('#phdlg')||t.closest('#vdlg')||t.closest('#introb'))return;
+const learnBlock=e=>{if(!document.body.classList.contains('learning'))return;const t=e.target;if(!(t instanceof Element)||t.closest('#learnp')||t.closest('#learnb')||t.closest('#lbanner')||t.closest('#phdlg')||t.closest('#vdlg')||t.closest('#introb')||t.closest('#deck')||t.closest('#howdlg')||t.closest('#howb'))return;
   e.preventDefault();e.stopPropagation();if(e.type==='pointerdown'){const tp=topicFor(t);if(phLearnOn()){if(tp){phTopic(tp);lcd('Sent to your phone',LEARN[tp].t)}else lcd('Learn','No topic for that one yet');return}if(tp)showLearn(tp);else showLearn('index')}};
 const phLearnOn=()=>!!(PH.learn&&PH.conn&&PH.conn.open);
 ['pointerdown','pointerup','click','mousedown','contextmenu','dragstart','dblclick'].forEach(ev=>addEventListener(ev,learnBlock,true));
