@@ -184,6 +184,7 @@ body.learning #app *{cursor:help!important}
 .bgrid .c{min-height:24px}
 .c.tail{opacity:.5!important;border-radius:0 5px 5px 0}
 #phdlg{position:fixed;inset:0;background:rgba(5,10,40,.6);display:flex;align-items:center;justify-content:center;z-index:25;padding:16px}#phdlg.hide{display:none}.phrow{display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap}#phqr{width:220px;height:220px;background:#fff;border-radius:12px;flex:none}#phqr svg{width:100%;height:100%}#phst{font-weight:600;font-size:17px}#phurl{word-break:break-all;opacity:.6}.small{font-size:13px}
+#vdlg{position:fixed;inset:0;background:rgba(5,10,40,.75);display:flex;align-items:center;justify-content:center;z-index:26;padding:16px}#vdlg.hide{display:none}.vbox{width:min(1100px,100%)!important;max-height:none!important}#vid{width:100%;border-radius:12px;background:#000;display:block;max-height:78vh}
 #dlg{position:fixed;inset:0;background:rgba(5,10,40,.6);display:flex;align-items:center;justify-content:center;z-index:10;padding:16px}
 .dlgp{background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:18px;width:min(620px,100%);max-height:86vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.5)}
 .dlgp h3{margin:0 0 10px;font-size:24px;line-height:1.1}
@@ -202,6 +203,7 @@ body.learning #app *{cursor:help!important}
   <div class="seg" id="view" aria-label="View"><button data-v="b">Song Builder</button><button data-v="s">Studio</button></div>
   <button id="goalb">Goals</button>
   <button id="learnb" title="Turn on, then click anything to learn what it does">Learn</button>
+  <button id="introb" title="Watch a short video that shows how to use Loomer">▶ Intro</button>
   <button id="phoneb" title="Use an iPhone to record sounds, hum tunes and read Learn">Phone</button>
   <div class="tr">
     <button id="play" class="big" title="Play or stop (Space)" aria-label="Play or stop">&#9654;</button>
@@ -345,6 +347,10 @@ body.learning #app *{cursor:help!important}
   <div class="phrow"><div id="phqr"></div><div><p id="phst">Getting ready…</p><p class="small">With the phone you can record a sound onto the selected pad, hum a tune into the Melody lane, and read Learn topics while the examples play here.</p>
   <label class="small"><input id="phlearn" type="checkbox" checked> Show Learn on the phone when it's connected</label><p class="small" id="phurl"></p></div></div>
   <div class="btns" style="margin-top:12px"><button id="phnew">New code</button><button id="phclose" class="on">Done</button></div>
+</div></div>
+<div id="vdlg" class="hide" role="dialog" aria-modal="true" aria-label="Intro video"><div class="dlgp vbox">
+  <video id="vid" controls playsinline preload="none" poster="video/intro.jpg"></video>
+  <div class="btns" style="margin-top:10px;justify-content:space-between"><span class="small" id="vnote">How to make your first hook, about 4 minutes.</span><button id="vclose" class="on">Close</button></div>
 </div></div>
 <aside id="learnp" class="hide" aria-live="polite"></aside>
 <input type="file" id="fin" accept="audio/*" class="hide">
@@ -1301,7 +1307,7 @@ const LSL={p_pitch:'pitch',p_fine:'pitch',p_vol:'volume',p_pan:'pan',p_atk:'enve
 function topicFor(el){const sl=el.closest('.sl');if(sl){const i=sl.querySelector('input');if(i&&LSL[i.id])return LSL[i.id]}let best=null,bt=null;for(const [sel,t] of LSEL){const c=el.closest(sel);if(c&&(!best||best.contains(c)&&best!==c)){best=c;bt=t}}return bt}
 let learnHist=[];
 function showLearn(id,push=true){const p=$('learnp');p.classList.remove('hide');
-  if(id==='index'){p.innerHTML=`<div class="top"><span>Learn</span><button data-l="close">Close</button></div><h3>Everything you can learn</h3><p>Pick a topic, or turn on Learn and click anything in Loomer.</p><input id="lsearch" type="text" placeholder="Search, for example chord or drop" aria-label="Search topics"><div id="lidx"></div>`;
+  if(id==='index'){p.innerHTML=`<div class="top"><span>Learn</span><button data-l="close">Close</button></div><h3>Everything you can learn</h3><p>Pick a topic, or turn on Learn and click anything in Loomer.</p><p><button data-l="__intro">▶ Watch the intro video</button></p><input id="lsearch" type="text" placeholder="Search, for example chord or drop" aria-label="Search topics"><div id="lidx"></div>`;
     const fill=q=>{$('lidx').innerHTML=Object.entries(LEARN).filter(([k,v])=>!q||(v.t+' '+v.what+' '+v.idea).toLowerCase().includes(q)).sort((a,b)=>a[1].t.localeCompare(b[1].t)).map(([k,v])=>`<button data-l="${k}">${esc(v.t)}</button>`).join('')};fill('');$('lsearch').oninput=e=>fill(e.target.value.toLowerCase().trim());return}
   const T=LEARN[id];if(!T)return;if(push&&learnHist[learnHist.length-1]!==id)learnHist.push(id);
   p.innerHTML=`<div class="top"><span>Learn${learnHist.length>1?` · <button data-l="back">Back</button>`:''}</span><span class="row2"><button data-l="index">All topics</button><button data-l="close">Close</button></span></div><h3>${esc(T.t)}</h3>
@@ -1311,12 +1317,12 @@ function showLearn(id,push=true){const p=$('learnp');p.classList.remove('hide');
   p.dataset.topic=id;p.scrollTop=0}
 $('learnp').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const l=b.dataset.l,d=b.dataset.d;
   if(d!=null){const T=LEARN[$('learnp').dataset.topic];const spec=T.demos[+d][1]();const sec=playDemo(spec);lcd('Example',`${T.demos[+d][0]}, ${sec.toFixed(1)} s`);return}
-  if(l==='close'){$('learnp').classList.add('hide');stopDemo();learnHist=[];return}if(l==='stop'){stopDemo();return}
+  if(l==='__intro'){openIntro();return}if(l==='close'){$('learnp').classList.add('hide');stopDemo();learnHist=[];return}if(l==='stop'){stopDemo();return}
   if(l==='back'){learnHist.pop();showLearn(learnHist[learnHist.length-1]||'index',false);return}
   if(l)showLearn(l)});
 function setLearning(on){document.body.classList.toggle('learning',on);$('learnb').classList.toggle('on',on);$('lbanner').classList.toggle('hide',!on);if(on){if(!phLearnOn())showLearn('index');lcd('Learn mode',phLearnOn()?'Click anything: it shows on your phone':'Click anything to learn about it')}}
 $('learnb').onclick=()=>setLearning(!document.body.classList.contains('learning'));
-const learnBlock=e=>{if(!document.body.classList.contains('learning'))return;const t=e.target;if(!(t instanceof Element)||t.closest('#learnp')||t.closest('#learnb')||t.closest('#lbanner')||t.closest('#phdlg'))return;
+const learnBlock=e=>{if(!document.body.classList.contains('learning'))return;const t=e.target;if(!(t instanceof Element)||t.closest('#learnp')||t.closest('#learnb')||t.closest('#lbanner')||t.closest('#phdlg')||t.closest('#vdlg')||t.closest('#introb'))return;
   e.preventDefault();e.stopPropagation();if(e.type==='pointerdown'){const tp=topicFor(t);if(phLearnOn()){if(tp){phTopic(tp);lcd('Sent to your phone',LEARN[tp].t)}else lcd('Learn','No topic for that one yet');return}if(tp)showLearn(tp);else showLearn('index')}};
 const phLearnOn=()=>!!(PH.learn&&PH.conn&&PH.conn.open);
 ['pointerdown','pointerup','click','mousedown','contextmenu','dragstart','dblclick'].forEach(ev=>addEventListener(ev,learnBlock,true));
@@ -1363,6 +1369,12 @@ $('phnew').onclick=()=>{if(PH.peer)PH.peer.destroy();PH.peer=null;PH.conn=null;l
 setInterval(()=>{if(PH.conn&&PH.conn.open){const k=S.bpm+'|'+S.sel.g+'|'+S.sel.p+'|'+S.key+'|'+S.scale+'|'+curPat(3).len+'|'+S.pads[S.sel.g][S.sel.p].name+'|'+S.name;if(k!==PH.last){PH.last=k;phState()}}},700);
 if(localStorage.getItem('loomer-link')&&location.protocol==='https:'&&!inViewer())setTimeout(phoneStart,1500);
 
+/* ---------- intro video ---------- */
+const VID_WEB='https://rdeverteuil.github.io/loomer/video/intro.mp4';
+function openIntro(){if(SEQ.playing)stop();stopDemo();const v=$('vid');if(!v.src){v.src=inViewer()?VID_WEB:'video/intro.mp4';v.onerror=()=>{$('vnote').innerHTML=`The video can't play here. <a href="${VID_WEB}" target="_blank" rel="noopener" style="color:inherit">Open it in a new tab</a>.`}}$('vdlg').classList.remove('hide');v.play().catch(()=>{})}
+function closeIntro(){$('vid').pause();$('vdlg').classList.add('hide')}
+$('introb').onclick=openIntro;$('vclose').onclick=closeIntro;$('vdlg').addEventListener('click',e=>{if(e.target.id==='vdlg')closeIntro()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('vdlg').classList.contains('hide'))closeIntro()},true);
 /* ---------- boot ---------- */
 buildGrid();renderAll();
 (async()=>{if(await DB.open()){GOAL=(await DB.get('kv','goal'))||null;if(!GOAL)GOAL={id:null,open:true,done:{}};const l=await plist();
