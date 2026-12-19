@@ -317,6 +317,9 @@ body.learning #app *{cursor:help!important}
     <label class="lbl" style="margin-bottom:6px">Delay time <select id="dtime"></select></label>
     <div class="sliders" id="fsl"></div>
     <label class="lbl" style="margin-top:8px">MIDI notes play <select id="midim"><option value="pads">Pads (C1 to B1), others as notes</option><option value="keys">Selected pad as notes</option></select></label>
+    <label class="lbl" style="margin-top:8px">MIDI out <select id="moport" title="Send notes to a keyboard or synth, such as your piano"><option value="">Off</option></select></label>
+    <label class="lbl" style="margin-top:6px">Send <select id="molanes"><option value="3">Melody lane</option><option value="2">Bass lane</option><option value="23">Bass and Melody</option><option value="0123">All lanes</option></select> on channel <select id="moch"></select></label>
+    <label class="lbl" style="margin-top:6px"><input type="checkbox" id="molocal"> Loomer plays these lanes too</label>
   </section>
 </footer>
 <details>
@@ -329,7 +332,8 @@ body.learning #app *{cursor:help!important}
     <div><kbd>Tab</kbd> switch the keyboard to notes: <kbd>A</kbd>–<kbd>;</kbd> white keys, <kbd>W E T Y U O P</kbd> black keys, <kbd>Z</kbd> <kbd>X</kbd> octave</div>
     <div><kbd>5</kbd> <kbd>6</kbd> <kbd>7</kbd> <kbd>8</kbd> <kbd>9</kbd> <kbd>0</kbd> <kbd>-</kbd> <kbd>=</kbd> hold a punch-in effect</div>
     <div><kbd>Ctrl Z</kbd> undo · <kbd>Ctrl Y</kbd> redo · right-click or Shift-click a step to edit it</div>
-    <div>MIDI controllers work in Chrome and Edge. Notes C1–B1 (36–47) hit the pads, other notes play the selected pad, the mod wheel moves the effect amount.</div>
+    <div>MIDI controllers work in Chrome and Edge. Notes C1–B1 (36–47) hit the pads, other notes play the selected pad, the mod wheel moves the effect amount and the sustain pedal holds notes.</div>
+    <div>MIDI out (under Master effects) sends the Melody lane, or the lanes you pick, to a keyboard such as a digital piano, so it plays them with its own sound. Untick "Loomer plays these lanes too" to hear only the keyboard.</div>
     <div>Your project is kept in this browser automatically. Use Save file to move it to another computer. Inside the Claude viewer the microphone and MIDI are blocked; open the downloaded copy of this page in Chrome or Edge to use them.</div>
   </div>
 </details>
@@ -586,7 +590,7 @@ function play(from=0){ensureAudio();if(SEQ.playing)return;SEQ.playing=true;SEQ.s
   let pre=0;const t0=ctx.currentTime+.06;if(S.recOn&&!SEQ.noCount){const bd=60/S.bpm;for(let i=0;i<4;i++)click(t0+i*bd,i===0);pre=4*bd;lcd('Count-in','Recording starts after 4 clicks')}
   SEQ.next=t0+pre;SEQ.timer=setInterval(tick,25);tick();$('play').classList.add('on')}
 function stop(){if(!SEQ.playing)return;SEQ.playing=false;clearInterval(SEQ.timer);SEQ.q=[];SEQ.cur=null;SEQ.stopAt=null;
-  for(const v of voices.slice())if(v.seq)release(v,ctx.currentTime);
+  for(const v of voices.slice())if(v.seq)release(v,ctx.currentTime);moPanic();
   $('play').classList.remove('on');document.querySelectorAll('.c.ph').forEach(c=>c.classList.remove('ph'));renderSong();lcdIdle()}
 function tick(){const ahead=ctx.currentTime+.12;while(SEQ.playing&&SEQ.next<ahead){playStep(SEQ.next);SEQ.next+=stepDur()}}
 function playStep(t){
@@ -603,7 +607,7 @@ function playStep(t){
   const hits=[];
   for(let g=0;g<NG;g++){const pat=curPat(g);if(!pat.ev.length)continue;const ls=P%pat.len;
     for(const e of pat.ev){if(e.s!==ls)continue;if(e.fresh===st){delete e.fresh;continue}
-      const v=trigger(g,e.p,Math.max(ctx.currentTime,tt+(e.o||0)*sd),e.v/127,e.n,e.l*sd);if(v)v.seq=true;hits.push(g*12+e.p)}}
+      const et=Math.max(ctx.currentTime,tt+(e.o||0)*sd);moNote(g,e.p,e.n,e.v/127,et,e.l*sd);if(moLocal(g)){const v=trigger(g,e.p,et,e.v/127,e.n,e.l*sd);if(v)v.seq=true}hits.push(g*12+e.p)}}
   if(S.punch==='chop'){const w=1-.8*S.fader,cg=N.chop.gain;cg.setValueAtTime(1,tt);cg.setTargetAtTime(0,tt+sd*w,.004)}
   SEQ.q.push({t:tt,st,L:P,raw:L,hits,scene:sceneChanged?S.scene:null,si:SEQ.songIdx});
   SEQ.step++;SEQ.sceneStep++}
@@ -622,11 +626,11 @@ function recordHit(g,p,vel,semi){
   updGrid();renderPats();save();return ev}
 
 /* ---------- playing pads and notes ---------- */
-function padDown(g,p,key,vel=1,semi=0){ensureAudio();const v=trigger(g,p,ctx.currentTime,vel,semi);
+function padDown(g,p,key,vel=1,semi=0){ensureAudio();const v=moLocal(g)?trigger(g,p,ctx.currentTime,vel,semi):null;const mo=MO.live?moNote(g,p,semi,vel):null;
   if(g===S.sel.g&&(p!==S.sel.p)){S.sel.p=p;renderPads();renderSound();updGrid()}
-  flash(g,p,true);const ev=recordHit(g,p,vel,semi);held.set(key,{v,ev,t0:ctx.currentTime,g,p});
+  flash(g,p,true);const ev=recordHit(g,p,vel,semi);held.set(key,{v,ev,mo,t0:ctx.currentTime,g,p});
   if(!SEQ.playing)lcd(`${'ABCD'[g]} · ${S.pads[g][p].name}`,semi?noteName(semi):S.pads[g][p].mode==='one'?'One-shot':S.pads[g][p].mode==='gate'?'Gate':'Keys')}
-function padUp(key){const h=held.get(key);if(!h)return;held.delete(key);flash(h.g,h.p,false);if(!ctx)return;
+function padUp(key){const h=held.get(key);if(!h)return;held.delete(key);flash(h.g,h.p,false);moOff(h.mo);if(!ctx)return;
   const pad=S.pads[h.g][h.p];if(pad.mode!=='one')release(h.v,ctx.currentTime);
   if(h.ev&&pad.mode!=='one'){h.ev.l=Math.max(1,Math.min(64,Math.round((ctx.currentTime-h.t0)/stepDur())));updGrid();save()}}
 function noteDown(semi,key,vel=1){const g=S.sel.g,p=S.sel.p;const n0=snapN(semi);let ns=[n0];if(S.chords){const d=degOf(n0);if(d!=null)ns=chordOf(d)}
@@ -765,16 +769,45 @@ function undo(){if(!hist.length)return lcd('Nothing to undo','');fut.push(snap()
 function redo(){if(!fut.length)return lcd('Nothing to redo','');hist.push(snap());restore(fut.pop());lcd('Redo','')}
 
 /* ---------- MIDI ---------- */
-let midiTried=false;
+let midiTried=false,midiIns=0,midiOk=false;
+const SUS={on:false,keys:new Map()};
+const MO={acc:null,out:null,id:localStorage.getItem('loomer-midiout')||'',name:localStorage.getItem('loomer-midiout-name')||'',
+  lanes:localStorage.getItem('loomer-midilanes')||'3',ch:+(localStorage.getItem('loomer-midich')||1),local:localStorage.getItem('loomer-midilocal')!=='0',live:true};
+function midiStat(){if(!midiOk)return;$('midist').textContent=(midiIns?`MIDI: ${midiIns} input${midiIns>1?'s':''}`:'MIDI: no device')+(SUS.on?' · pedal down':'')+(MO.out?` · out: ${MO.out.name}`:'')}
 function initMidi(){if(midiTried)return;midiTried=true;
   if(!navigator.requestMIDIAccess){$('midist').textContent='MIDI: not supported in this browser';return}
-  navigator.requestMIDIAccess().then(acc=>{const hook=()=>{let n=0;acc.inputs.forEach(i=>{i.onmidimessage=onMidi;n++});$('midist').textContent=n?`MIDI: ${n} input${n>1?'s':''}`:'MIDI: no device'};hook();acc.onstatechange=hook})
+  navigator.requestMIDIAccess().then(acc=>{MO.acc=acc;midiOk=true;const hook=()=>{let n=0;acc.inputs.forEach(i=>{i.onmidimessage=onMidi;n++});midiIns=n;moPorts();midiStat()};hook();acc.onstatechange=hook})
   .catch(()=>{$('midist').textContent='MIDI: blocked here'})}
 function onMidi(e){const [s,d1,d2]=e.data,c=s&0xf0;
-  const g=S.sel.g,root=g===2?36:60;
-  if(c===0x90&&d2>0){midiSeen(d1,d2);if(g<2&&S.view==='b')padDown(g,d1%12,'m'+d1,d2/127);else if(S.view!=='b'&&S.midiMode==='pads'&&d1>=36&&d1<48)padDown(g,d1-36,'m'+d1,d2/127);else noteDown(d1-root,'m'+d1,d2/127)}
-  else if(c===0x80||(c===0x90&&d2===0)){noteUp('m'+d1,d1-root)}
-  else if(c===0xB0&&d1===1){S.fader=d2/127;$('fader').value=S.fader;applyPunch()}}
+  const g=S.sel.g,root=g===2?36:60,k='m'+d1;
+  /* Notes from the same device Loomer sends to are not sent back to it, so a piano used both ways does not double. */
+  MO.live=!(MO.out&&e.target&&e.target.name===MO.out.name);
+  if(c===0x90&&d2>0){midiSeen(d1,d2);if(SUS.keys.has(k)){noteUp(k,SUS.keys.get(k));SUS.keys.delete(k)}
+    if(g<2&&S.view==='b')padDown(g,d1%12,k,d2/127);else if(S.view!=='b'&&S.midiMode==='pads'&&d1>=36&&d1<48)padDown(g,d1-36,k,d2/127);else noteDown(d1-root,k,d2/127)}
+  else if(c===0x80||(c===0x90&&d2===0)){if(SUS.on)SUS.keys.set(k,d1-root);else noteUp(k,d1-root)}
+  else if(c===0xB0&&d1===64)sustain(d2>=64);
+  else if(c===0xB0&&d1===1){S.fader=d2/127;$('fader').value=S.fader;applyPunch()}
+  MO.live=true}
+/* Sustain (damper) pedal, CC64: while it is down, letting go of a key keeps the note sounding until the pedal comes up. */
+function sustain(on){if(on===SUS.on)return;SUS.on=on;if(!on){for(const [k,s] of SUS.keys)noteUp(k,s);SUS.keys.clear()}midiStat()}
+
+/* MIDI out: sends the chosen lanes' notes to a keyboard or synth, so it can play them with its own sounds. */
+function moPorts(){const el=$('moport');if(!el||!MO.acc)return;const outs=[...MO.acc.outputs.values()];
+  MO.out=MO.id?outs.find(o=>o.id===MO.id)||outs.find(o=>MO.name&&o.name===MO.name)||null:null;
+  let h='<option value="">Off</option>'+outs.map(o=>`<option value="${esc(o.id)}">${esc(o.name)}</option>`).join('');
+  if(MO.id&&!MO.out)h+=`<option value="${esc(MO.id)}">${esc(MO.name||'Last device')} (unplugged)</option>`;
+  el.innerHTML=h;el.value=MO.out?MO.out.id:MO.id}
+const moSends=g=>!!MO.out&&MO.lanes.includes(String(g));
+const moKey=(g,p,n)=>g<2?36+p:(g===2?36:60)+n;
+function moTs(t){if(!ctx||t==null)return performance.now();return performance.now()+Math.max(0,(t-ctx.currentTime+(ctx.outputLatency||ctx.baseLatency||0))*1000)}
+function moSend(m,ts){try{MO.out.send(m,ts)}catch(e){}}
+function moNote(g,p,n,vel,t,dur){if(!moSends(g)||S.groups[g].mute)return null;const k=moKey(g,p,n);if(k<0||k>127)return null;
+  const c=MO.ch-1,ts=moTs(t);moSend([0x90|c,k,Math.max(1,Math.min(127,Math.round(vel*127)))],ts);
+  if(dur)moSend([0x80|c,k,64],ts+Math.max(5,dur*1000-3));return {k,c}}
+function moOff(o){if(o&&MO.out)moSend([0x80|o.c,o.k,64])}
+function moPanic(out){out=out||MO.out;if(!out)return;const now=performance.now();
+  for(const ts of [now,now+250]){try{out.send([0xB0|(MO.ch-1),123,0],ts)}catch(e){}}}
+const moLocal=g=>MO.local||!moSends(g);
 
 /* ---------- UI ---------- */
 let lcdT=null;
@@ -884,6 +917,13 @@ $('quant').onclick=()=>{S.quant=!S.quant;renderTop();lcd(S.quant?'Snap on':'Snap
 $('mode').onclick=e=>{const m=e.target.closest('button')?.dataset.m;if(!m)return;S.mode=m;if(m==='song'&&!S.song.length)lcd('Song is empty','Add scenes below first');renderTop();lcdIdle();save()};
 $('kbd').onclick=e=>{const k=e.target.closest('button')?.dataset.k;if(!k)return;S.kbd=k;renderTop();save()};
 $('midim').onchange=e=>{S.midiMode=e.target.value;save()};
+$('moch').innerHTML=Array.from({length:16},(_,i)=>`<option value="${i+1}">${i+1}</option>`).join('');$('moch').value=MO.ch;$('molanes').value=MO.lanes;$('molocal').checked=MO.local;
+$('moport').onchange=e=>{const old=MO.out;MO.id=e.target.value;MO.out=null;if(MO.acc&&MO.id)MO.out=MO.acc.outputs.get(MO.id)||null;MO.name=MO.out?MO.out.name:'';
+  if(old&&old!==MO.out)moPanic(old);localStorage.setItem('loomer-midiout',MO.id);localStorage.setItem('loomer-midiout-name',MO.name);midiStat();
+  if(MO.out)lcd('MIDI out',`${MO.out.name}, channel ${MO.ch}`);else if(!MO.acc&&MO.id)initMidi()};
+$('molanes').onchange=e=>{moPanic();MO.lanes=e.target.value;localStorage.setItem('loomer-midilanes',MO.lanes)};
+$('moch').onchange=e=>{moPanic();MO.ch=+e.target.value;localStorage.setItem('loomer-midich',MO.ch)};
+$('molocal').onchange=e=>{MO.local=e.target.checked;localStorage.setItem('loomer-midilocal',MO.local?'1':'0')};
 $('pin').onchange=e=>{const f=e.target.files[0];if(f)importProject(f);e.target.value=''};
 $('savep').onclick=()=>exportProject();
 $('bounce').onclick=()=>bounce();
@@ -1250,7 +1290,8 @@ const LEARN={
  groups:L('Groups','Four sets of 12 sounds: A drums, B percussion, C bass, D melodic. They match the four lanes.','Keeping sounds in groups is how drum machines and samplers stay organised.','Click group D and play the pads to hear the melodic sounds.',[['Adding one group at a time',()=>({ev:[...BEAT(0,4),...[16,20,24,28,32,36,40,44,48,52,56,60].map(x=>[x+2,'Shaker',0,1,.5]),[28,'Clap'],[44,'Clap'],[60,'Clap'],...[32,40,48,56].map((x,i)=>[x,'Sub bass',[-3,-3,-7,-7][i],7,.8]),...chordsEv(['Am','F'],48,8)]})]],['pads']),
  pads:L('Pads','Each pad plays one sound. Click it or press its key on the computer keyboard. On the piano, the 12 notes C to B play the 12 pads.','Pads come from drum machines, where producers tap out beats with their fingers. That is called finger drumming.','Tap the kick and clap pads to play a beat with two fingers.',[['Each drum pad',()=>({ev:['Kick','Kick hard','Snare','Clap','Rim','Hat','Open hat','Tom low','Tom high','Shaker','Blip','Crash'].map((n,i)=>[i*2,n])})]],['groups','drums','keyboard']),
  piano:L('On-screen piano','Plays the selected sound at different notes. When Scale lock is on, it shows only the notes of your scale.','Any sound can become an instrument when you play it at different pitches, even your own voice.','Choose the Whistle lead pad, then play a tune on these keys.',[['A tune on the keys',()=>({ev:hookEv(0)})]],['octave','scalelock','keyboard']),
- keyboard:L('Your piano (MIDI)','Loomer listens to your piano through the USB cable. In the Drums and Percussion lanes, keys play pads. In Bass and Melody, keys play notes.','MIDI is the language keyboards use to send notes to computers. It sends which key, how hard, and when you let go, but no sound.','Play softly and loudly; the sound follows your touch.',[],['velocity','pads','piano']),
+ keyboard:L('Your piano (MIDI)','Loomer listens to your piano through the USB cable. In the Drums and Percussion lanes, keys play pads. In Bass and Melody, keys play notes. The sustain pedal holds notes, like on a real piano.','MIDI is the language keyboards use to send notes to computers. It sends which key, how hard, and when you let go, but no sound.','Play softly and loudly; the sound follows your touch.',[],['velocity','pads','piano']),
+ midiout:L('MIDI out','Sends the notes of the lanes you pick to a keyboard or synth through its USB cable, so it plays them with its own sound. Choose your piano, then press play.','MIDI goes both ways. The same cable that brings your playing in can send a song back out, so a computer can play a real instrument.','Send the Melody lane to your piano, untick Loomer plays these lanes too, and play the song.',[],['keyboard','midi']),
  midi:L('MIDI status','Shows whether a keyboard is connected. Inside the Claude viewer MIDI is blocked, so use the website version.','MIDI messages are tiny: note on, note off and how hard. That is why one cable can carry a whole performance.','Unplug and replug your piano and watch the status change.',[],['keyboard']),
  octave:L('Octave','Moves the notes you play up or down by 12 notes. Z and X on the computer keyboard do the same.','An octave is the same note, higher or lower. Moving a part up an octave makes it brighter and lighter.','Play your hook one octave higher.',[['Hook, then one octave up',()=>({ev:[...hookEv(0),...hookEv(16,undefined,12)]})]],['piano','key']),
  views:L('Song Builder and Studio','Song Builder is the simple view for making whole songs. Studio shows everything: 48 pads, a step grid, sampling and effects.','Producers switch between arranging a song and digging into the details of one sound.','When you are ready, open Studio and look at the sound panel.',[],['sections','pads']),
@@ -1296,7 +1337,7 @@ const LSEL=[['#play','play'],['#rec','record'],['#bpm','tempo'],['#tap','tempo']
  ['.groups','groups'],['.pad','pads'],['#piano','piano'],['#octd','octave'],['#octu','octave'],['#octv','octave'],
  ['#punch button[data-id="lpf"]','lowpass'],['#punch button[data-id="hpf"]','highpass'],['#punch button[data-id="r4"]','repeatfx'],['#punch button[data-id="r8"]','repeatfx'],['#punch button[data-id="r16"]','repeatfx'],['#punch button[data-id="crush"]','crush'],['#punch button[data-id="echo"]','echo'],['#punch button[data-id="chop"]','chopfx'],['#fader','punch'],['.fader','punch'],['#punch','punch'],
  ['#name','sampling'],['#src','sampling'],['#audition','pads'],['#wave','trim'],['#trimr','trim'],['#loadf','sampling'],['#micb','sampling'],['#autorec','sampling'],['#resb','resample'],['#revb','reverse'],['#chopm','chop'],['#chopb','chop'],['#phoneb','phone'],['#pmode','playmode'],['#choke','choke'],
- ['#scenes','sections'],['#scsave','sections'],['#songadd','song'],['#songclr','song'],['#song','song'],['#mix','mixer'],['#dtime','delay'],['#midim','midi'],['#sndnote','sampling']];
+ ['#scenes','sections'],['#scsave','sections'],['#songadd','song'],['#songclr','song'],['#song','song'],['#mix','mixer'],['#dtime','delay'],['#midim','midi'],['#moport','midiout'],['#molanes','midiout'],['#moch','midiout'],['#molocal','midiout'],['#sndnote','sampling']];
 const LSL={p_pitch:'pitch',p_fine:'pitch',p_vol:'volume',p_pan:'pan',p_atk:'envelope',p_rel:'envelope',p_cut:'filter',p_res:'filter',p_dly:'delay',p_rvb:'reverb',f_dFb:'delay',f_dLvl:'delay',f_rSize:'reverb',f_rLvl:'reverb',f_drive:'drive',f_comp:'compressor',f_master:'volume',ev_v:'velocity',ev_n:'pitch',ev_l:'notelength',ev_o:'nudge'};
 function topicFor(el){const sl=el.closest('.sl');if(sl){const i=sl.querySelector('input');if(i&&LSL[i.id])return LSL[i.id]}let best=null,bt=null;for(const [sel,t] of LSEL){const c=el.closest(sel);if(c&&(!best||best.contains(c)&&best!==c)){best=c;bt=t}}return bt}
 let learnHist=[];
