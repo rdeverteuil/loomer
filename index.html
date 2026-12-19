@@ -193,6 +193,11 @@ body.learning #app *{cursor:help!important}
 .prow b{display:block}.prow small{color:var(--soft)}.prow.cur b::after{content:" · open now";font-weight:400;color:var(--soft)}
 #pname{width:180px;font-weight:500}
 .chk{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--soft)}.chk input{width:18px;height:18px;accent-color:var(--acc)}
+
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,textarea,select{-webkit-user-select:text;user-select:text}
+img,svg,canvas,button{-webkit-user-drag:none}
+button{touch-action:manipulation}
 </style>
 </head>
 <body>
@@ -921,6 +926,10 @@ $('clr').onclick=()=>{commit();const p=curPat(S.sel.g);p.ev=[];S.sel.step=null;r
 $('undo').onclick=undo;$('redo').onclick=redo;
 const grid=$('grid');
 grid.addEventListener('contextmenu',e=>{if(e.target.closest('.c'))e.preventDefault()});
+const editable=t=>t instanceof Element&&!!t.closest('input,textarea,[contenteditable],video');
+addEventListener('contextmenu',e=>{if(!editable(e.target))e.preventDefault()});
+addEventListener('dragstart',e=>{if(!editable(e.target))e.preventDefault()});
+addEventListener('selectstart',e=>{if(!editable(e.target))e.preventDefault()});
 grid.addEventListener('pointerdown',e=>{const c=e.target.closest('.c'),rn=e.target.closest('.rn');
   if(rn){ensureAudio();S.sel.p=+rn.dataset.p;renderPads();renderSound();updGrid();trigger(S.sel.g,S.sel.p,ctx.currentTime);return}
   if(!c)return;e.preventDefault();const g=S.sel.g,p=+c.dataset.p,s=+c.dataset.s+S.sel.page*16,pat=curPat(g);
